@@ -3,9 +3,11 @@ import { normalizeRepositoryUrl } from "./core/projects.js";
 import { transitionJob } from "./core/contracts.js";
 import { transitionApproval, validateApprovalRequest } from "./core/approvals.js";
 import { STUDIOS, getStudio } from "./core/studios.js";
+import { createTaskPlan, runTaskPlan } from "./core/ai-runtime.js";
+import { mountGoogleSignIn, clearGoogleCredential, callAI, hasGoogleCredential, validateWorkerEndpoint } from "./core/ai-client.js";
 
 const $ = (selector) => document.querySelector(selector);
-const state = { projects: [], jobs: [], memory: [], artifacts: [], approvals: [], activity: [], deferredInstall: null };
+const state = { projects: [], jobs: [], memory: [], artifacts: [], approvals: [], activity: [], deferredInstall: null, aiBusy: false };
 const settingsKey = "kelasku-settings-v1";
 let toastTimer;
 
@@ -180,6 +182,117 @@ function renderStudios() {
       <button type="button" data-studio="${escapeHTML(studio.id)}">${studio.id === activeId ? "Konteks aktif" : "Gunakan studio"}</button>
     </article>`).join("");
   $("#studioNotice").textContent = `Konteks aktif: ${STUDIOS.find(item => item.id === activeId)?.title || "Belum dipilih"}. Pemilihan ini hanya mengatur konteks workspace lokal; belum memanggil AI.`;
+}
+
+
+function aiSettings() {
+  const settings = readSettings();
+  return { endpoint: settings.aiEndpoint || "", clientId: settings.googleClientId || "" };
+}
+function setAIMessage(message, status = "BELUM TERHUBUNG") {
+  $("#aiConnectionMessage").textContent = message;
+  $("#aiConnectionStatus").textContent = status;
+}
+function updateAIControls() {
+  const connected = hasGoogleCredential();
+  $("#runAIButton").disabled = !connected || state.aiBusy;
+  $("#aiTestButton").disabled = !connected || state.aiBusy;
+  $("#runAIButton").textContent = state.aiBusy ? "Sedang bekerja..." : "Kirim ke AI";
+}
+async function configureGoogleLogin() {
+  const settings = aiSettings();
+  if (!settings.endpoint || !settings.clientId) {
+    setAIMessage("Isi alamat Worker dan Google Client ID terlebih dahulu.");
+    return;
+  }
+  try {
+    validateWorkerEndpoint(settings.endpoint);
+    await mountGoogleSignIn({
+      clientId: settings.clientId,
+      container: $("#googleSignInButton"),
+      onCredential: () => {
+        setAIMessage("Login Google berhasil. Token hanya disimpan di memori tab ini.", "LOGIN PEMILIK AKTIF");
+        updateAIControls();
+      }
+    });
+    setAIMessage("Konfigurasi tersimpan. Masuk menggunakan akun Google pemilik yang diizinkan Worker.", "MENUNGGU LOGIN");
+  } catch (error) {
+    setAIMessage(error.message);
+    notify(error.message);
+  }
+}
+async function testAIConnection() {
+  const settings = aiSettings();
+  state.aiBusy = true; updateAIControls();
+  setAIMessage("Mengirim prompt uji yang tidak memuat data pribadi...", "MENGUJI");
+  try {
+    const response = await callAI({
+      endpoint: settings.endpoint,
+      task: "chat",
+      messages: [{ role: "user", content: "Balas tepat satu kata: TERHUBUNG. Ini hanya uji koneksi." }]
+    });
+    setAIMessage("Gateway merespons. Model: " + (response.model || "tidak disebutkan") + ". Balasan: " + response.output, "AI TERHUBUNG");
+    notify("Uji koneksi AI berhasil.");
+  } catch (error) {
+    setAIMessage("Uji koneksi gagal: " + error.message, "KONEKSI GAGAL");
+  } finally {
+    state.aiBusy = false; updateAIControls();
+  }
+}
+async function runInstructionWithAI(instruction) {
+  const settings = aiSettings();
+  if (!hasGoogleCredential()) throw new Error("Login Google pemilik belum aktif.");
+  validateWorkerEndpoint(settings.endpoint);
+  const project = state.projects.find(item => item.isCurrent === true);
+  const studio = getStudio(readSettings().activeStudio || "education");
+  const now = new Date().toISOString();
+  const job = {
+    id: crypto.randomUUID(), schemaVersion: 1,
+    title: instruction.trim().split(/\s+/).slice(0,8).join(" ").slice(0,72),
+    instruction: instruction.trim(), projectId: project?.id || null,
+    projectTitle: project?.title || "Tanpa proyek", studioId: studio?.id || null,
+    studioTitle: studio?.title || "Belum dipilih", status: "draft",
+    statusLabel: "MENUNGGU AI", createdAt: now, updatedAt: now, history: []
+  };
+  const queued = transitionJob(job, "queued");
+  const running = transitionJob(queued, "running");
+  running.statusLabel = "SEDANG DIKERJAKAN AI";
+  await putRecord("jobs", running);
+  await addActivity("job.started", job.id, project?.id || null);
+  await refresh();
+  $("#aiResult").hidden = false;
+  $("#aiResult").textContent = "AI sedang mengerjakan instruksi...";
+  try {
+    const plan = createTaskPlan(job, { providerId: "gemini" });
+    const result = await runTaskPlan(plan, {
+      enabledProviders: ["gemini"],
+      adapters: { gemini: { generate: request => callAI({
+        endpoint: settings.endpoint, task: request.task, messages: request.messages,
+        maxOutputTokens: request.maxOutputTokens
+      }) } }
+    });
+    const output = result.outputs.map(item => item.output).join("\n\n");
+    const succeeded = transitionJob(running, "succeeded");
+    succeeded.statusLabel = "SELESAI · AI";
+    succeeded.output = output;
+    succeeded.provider = "gemini";
+    succeeded.updatedAt = new Date().toISOString();
+    await putRecord("jobs", succeeded);
+    await addActivity("job.succeeded", job.id, project?.id || null);
+    $("#aiResult").textContent = output;
+    await refresh();
+    notify("AI menyelesaikan pekerjaan. Hasil tersimpan di pekerjaan lokal.");
+  } catch (error) {
+    const failed = transitionJob(running, "failed");
+    failed.statusLabel = "GAGAL · " + error.message;
+    failed.error = error.message;
+    failed.updatedAt = new Date().toISOString();
+    await putRecord("jobs", failed);
+    await addActivity("job.failed", error.message, project?.id || null);
+    $("#aiResult").textContent = "Pekerjaan gagal: " + error.message;
+    await refresh();
+    throw error;
+  }
 }
 
 async function createProject(title, goal, repositoryUrl) {
@@ -391,6 +504,29 @@ $("#commandForm").addEventListener("submit", async event => {
   if (!instruction) return;
   try { await saveCommand(instruction); } catch (error) { notify(error.message); }
 });
+$("#runAIButton").addEventListener("click", async () => {
+  const instruction = $("#commandInput").value.trim();
+  if (!instruction) { notify("Tulis instruksi terlebih dahulu."); return; }
+  state.aiBusy = true; updateAIControls();
+  try { await runInstructionWithAI(instruction); $("#commandInput").value = ""; $("#charCount").textContent = "0 / 5000"; }
+  catch (error) { notify(error.message); }
+  finally { state.aiBusy = false; updateAIControls(); }
+});
+$("#aiSettingsForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  try {
+    const endpoint = validateWorkerEndpoint($("#aiEndpoint").value.trim());
+    const clientId = $("#googleClientId").value.trim();
+    if (!clientId.endsWith(".apps.googleusercontent.com")) throw new Error("Google Client ID tidak valid.");
+    const settings = readSettings();
+    localStorage.setItem(settingsKey, JSON.stringify({ ...settings, aiEndpoint: endpoint, googleClientId: clientId }));
+    clearGoogleCredential(); updateAIControls();
+    await configureGoogleLogin();
+    notify("Konfigurasi AI disimpan di perangkat ini.");
+  } catch (error) { setAIMessage(error.message); notify(error.message); }
+});
+$("#aiDisconnectButton").addEventListener("click", () => { clearGoogleCredential(); $("#googleSignInButton").replaceChildren(); setAIMessage("Sesi login di tab ini telah diakhiri.", "KELUAR"); updateAIControls(); });
+$("#aiTestButton").addEventListener("click", () => testAIConnection());
 $("#commandInput").addEventListener("input", event => { $("#charCount").textContent = `${event.target.value.length} / 5000`; });
 $("#newProjectButton").addEventListener("click", () => { $("#projectForm").hidden = false; $("#projectTitle").focus(); });
 $("#cancelProjectButton").addEventListener("click", () => { $("#projectForm").reset(); $("#projectForm").hidden = true; });
@@ -455,7 +591,10 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
 
 try {
   await refresh();
-  const settings = JSON.parse(localStorage.getItem(settingsKey) || "{}");
+  const settings = readSettings();
+  $("#aiEndpoint").value = settings.aiEndpoint || "";
+  $("#googleClientId").value = settings.googleClientId || "";
+  updateAIControls();
   if (!settings.firstVisitNoted) {
     await addActivity("workspace.initialized");
     localStorage.setItem(settingsKey, JSON.stringify({ ...settings, firstVisitNoted: true }));
