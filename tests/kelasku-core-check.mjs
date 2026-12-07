@@ -98,6 +98,8 @@ const planningRun=transitionRun(workRun,"planning","2026-12-07T00:00:01.000Z");
 const runningRun=transitionRun(planningRun,"running","2026-12-07T00:00:02.000Z");
 const completedStep=setRunStep(runningRun,runningRun.steps[0].id,"succeeded");
 assert.equal(completedStep.steps[0].status,"succeeded");
+const reviewSkipped=setRunStep(runningRun,runningRun.steps[2].id,"skipped");
+assert.equal(reviewSkipped.steps[2].status,"skipped");
 assert.throws(()=>transitionRun(workRun,"succeeded"));
 assert.equal(validateWorkRun({...workRun,steps:[...workRun.steps,{...workRun.steps[0]}]}).ok,false);
 console.log("Assignment and run orchestration contracts passed.");
