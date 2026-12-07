@@ -597,6 +597,7 @@ try {
   $("#aiEndpoint").value = settings.aiEndpoint || "";
   $("#googleClientId").value = settings.googleClientId || "";
   updateAIControls();
+  if (settings.aiEndpoint && settings.googleClientId) await configureGoogleLogin();
   if (!settings.firstVisitNoted) {
     await addActivity("workspace.initialized");
     localStorage.setItem(settingsKey, JSON.stringify({ ...settings, firstVisitNoted: true }));
