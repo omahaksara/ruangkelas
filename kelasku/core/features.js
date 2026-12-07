@@ -3,6 +3,7 @@ export const FEATURE_SETTINGS_KEY = "kelasku-feature-settings-v1";
 export const FEATURE_GROUPS = [
   { id:"ai", title:"AI & Penulisan" },
   { id:"video", title:"Produksi Video" },
+  { id:"creative", title:"Creative & Media Studio" },
   { id:"voice", title:"Suara & Audio" },
   { id:"image", title:"Gambar & Ilustrasi" },
   { id:"documents", title:"Dokumen & PDF" },
@@ -14,6 +15,8 @@ export const FEATURE_REGISTRY = [
   { id:"ai.remoteCommand", group:"ai", title:"Perintah AI melalui Worker", description:"Mengirim instruksi ke provider AI yang dikonfigurasi.", enabled:false, availability:"needs-connection", mode:"connected-provider", privacy:"external" },
   { id:"ai.localTemplates", group:"ai", title:"Template kerja lokal", description:"Menyusun kerangka tugas tanpa memanggil model AI.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
   { id:"video.editor", group:"video", title:"Video Studio", description:"Editor video browser, overlay, subtitle, dan proyek lokal.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
+  { id:"creative.projectWorkbench", group:"creative", title:"Creative Studio — Brief & Naskah", description:"Editor brief, naskah, dan proyek kreatif lokal.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
+  { id:"creative.storyboardBuilder", group:"creative", title:"Pembuat storyboard", description:"Membagi naskah menjadi adegan yang dapat diedit.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
   { id:"video.autoTranscription", group:"video", title:"Transkripsi otomatis Whisper", description:"Eksperimental; memerlukan unduhan model dan perangkat memadai.", enabled:false, availability:"experimental", mode:"browser-local", privacy:"local" },
   { id:"video.exportWebM", group:"video", title:"Ekspor video WebM", description:"Ekspor browser melalui Canvas dan MediaRecorder.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
   { id:"video.exportMP4", group:"video", title:"Ekspor video MP4", description:"Belum ada engine MP4 yang terpasang.", enabled:false, availability:"not-installed", mode:"local-worker", privacy:"local" },
@@ -30,8 +33,8 @@ export const FEATURE_REGISTRY = [
 ];
 
 const PRESETS = {
-  minimal: ["ai.localTemplates","video.editor","video.exportWebM","voice.manualImport","image.uploadAssets"],
-  "local-only": ["ai.localTemplates","video.editor","video.exportWebM","voice.manualImport","image.uploadAssets","image.svgIllustrations"],
+  minimal: ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","voice.manualImport","image.uploadAssets"],
+  "local-only": ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","voice.manualImport","image.uploadAssets","image.svgIllustrations"],
   balanced: ["ai.localTemplates","video.editor","video.exportWebM","voice.manualImport","image.uploadAssets","image.svgIllustrations","video.autoTranscription"],
   full: FEATURE_REGISTRY.map(item => item.id)
 };
