@@ -1,39 +1,34 @@
 # Development Roadmap
 
-**Status: shell awal + blueprint platform + core contracts pada branch pengembangan · 7 Desember 2026**
+**Status: shell awal + platform foundation + Project Hub pada branch pengembangan · 7 Desember 2026**
 
 Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasan, dan keputusan lanjut. Tidak ada fitur yang dianggap berjalan hanya karena file dibuat.
 
 | Fase | Ruang lingkup | Kriteria selesai |
 |---|---|---|
-| 0 | Audit statis repo, kontrak data, branch, 9 dokumen | Audit statis terdokumentasi; batas sistem jelas; tidak ada perubahan aplikasi lama |
-| 1 | Shell PWA statis, Command Center mock, settings, IndexedDB, export/restore | Struktur tersedia; browser mobile/desktop, persistensi reload, ekspor/pulihkan, dan offline runtime masih perlu diuji |
-| 1.5 | Studio registry, provider catalog, API request contract, job state machine | Core contracts dan studio launcher tersedia pada branch; CI PR #12 lulus, browser runtime belum diuji |
-| 2 | Worker, login pemilik, Gemini adapter | Token diverifikasi; secret tidak di klien; batas input/rate diuji; satu request berhasil |
-| 3 | Planner/runner, 4 agen konfigurasi, job checkpoint, call budget | Job multi-step dapat pause/resume; schema validation dan batas panggilan diuji |
-| 4 | Project memory, Approval Center, Activity Log | Proyek bisa dilanjutkan; operasi sensitif tertahan sampai disetujui |
-| 5 | Drive backup opsional, kemudian Sheets bila diperlukan | OAuth scope minimum; backup/restore lintas sesi; token tidak bocor |
-| 6 | Provider tambahan/fallback opt-in | Routing dapat diganti; provider berbayar tetap mati secara default |
-| 7 | Education Studio bridge baca-saja, lalu Writing/Research | Hanya melalui API resmi; tidak menulis store lama; data siswa tidak dikirim |
-| 8 | Automasi terjadwal terbatas | Hanya tugas ringan, dengan batas dan persetujuan; tidak mengklaim agen 24/7 |
+| 0 | Audit statis repo, kontrak data, branch, 9 dokumen | Batas sistem jelas; aplikasi lama tidak berubah |
+| 1 | Shell PWA, Command Center lokal, IndexedDB, ekspor/pulihkan | Browser mobile/desktop, persistensi reload, ekspor/pulihkan, dan offline runtime diuji |
+| 1.5 | Studio registry, provider catalog, API contract, job state machine | Core tests dan CI lulus; runtime browser diverifikasi |
+| 2 | Worker, login pemilik, provider adapter pertama | Auth, secret, batas input, rate limit, dan request dummy diuji |
+| 3 | Planner/runner, agent roles, job checkpoint, call budget | Job multi-langkah dapat pause/resume dengan batas eksekusi |
+| 4 | Project memory, Approval Center, Activity Log | Konteks proyek terisolasi; tindakan sensitif butuh persetujuan |
+| 5 | Drive backup opsional, kemudian Sheets bila diperlukan | OAuth scope minimum; backup/restore lintas sesi diuji |
+| 6 | Provider tambahan/fallback opt-in | Provider dapat diganti; tidak ada paid fallback otomatis |
+| 7 | Education Studio bridge baca-saja, lalu Writing/Research | Integrasi melalui API resmi; store lama tidak ditulis; data siswa tidak dikirim |
+| 8 | Automasi terjadwal terbatas | Tugas ringan dengan batas dan persetujuan; tanpa klaim agen 24/7 |
 
 ## Progres yang sudah memiliki bukti
 
-| Blueprint platform Kelasku | Ditambahkan pada branch pengembangan | Kontrak domain, API versioning, keamanan, data classification, approval, job lifecycle, provider adapters, dan urutan implementasi terdokumentasi; belum berarti semua runtime tersedia |
-| Core contracts dan studio launcher | Ditambahkan pada branch pengembangan | Registry studio/provider, validasi request, state transition, pemilihan konteks studio lokal, dan unit checks tersedia; CI PR #12 lulus, runtime browser belum diverifikasi |
-
 | Bagian | Status | Bukti / batasan |
-| Studio launcher | Implementasi awal pada branch PR #12 | Tujuh studio tampil dari registry; pemilihan studio disimpan di `kelasku-settings-v1`; pekerjaan baru merekam studio asal; belum menjalankan AI atau mengubah modul pendidikan lama |
-| CI PR #12 | Lulus | Kelasku foundation run #49 dan RuangKelas quality run #196 sukses pada head `2008315`; browser runtime belum diuji |
 |---|---|---|
-| Dokumen arsitektur (Fase 0) | Selesai sebagai dokumen | 9 dokumen ada di `docs/architecture/`; bukan audit runtime menyeluruh |
-| Shell Kelasku (Fase 1) | Terpasang di `main` | PR #7 dan #8 digabung; shell berada di `kelasku/`; aplikasi RuangKelas root tidak dipindah |
-| Pemeriksaan otomatis shell | Lulus | Workflow Kelasku foundation dan RuangKelas quality lulus pada commit shell dan perbaikan |
-| GitHub Pages | Build/deployment workflow sukses | Run #159 sukses untuk commit `14765ef`; deployment untuk commit terbaru perlu dicek lagi |
+| Blueprint platform | Terdokumentasi | Domain model, API versioning, keamanan, klasifikasi data, approval, lifecycle pekerjaan, provider adapters, dan roadmap; bukan bukti runtime |
+| Studio launcher | Implementasi awal di PR #12 | Tujuh studio tampil dari registry; pilihan disimpan di `kelasku-settings-v1`; pekerjaan baru merekam studio asal |
+| Project Hub | Implementasi awal di PR #12 | Proyek dapat ditautkan ke URL repository GitHub; URL divalidasi; pemilihan proyek aktif memakai satu transaksi IndexedDB; Kelasku belum mengakses repo |
+| Provider/core contracts | Implementasi awal di PR #12 | Registry provider, validasi request, state transition, dan tes kontrak |
+| CI PR #12 | Lulus pada head sebelumnya | Kelasku foundation run #49 dan RuangKelas quality run #196 sukses pada head `2008315`; perubahan Project Hub setelahnya perlu CI ulang |
 | Browser dan perangkat | Belum diuji | Belum ada smoke test HP/desktop, instalasi PWA, persistensi runtime, atau offline runtime |
-| Worker Gemini (Fase 2) | Scaffold kode dan kontrak tes ada di `worker/` | PR #9 digabung; Worker belum dideploy, belum ada OAuth UI, belum ada secret, dan belum ada request Gemini |
-| Pemeriksaan Worker | Lulus di CI | Workflow `Kelasku Worker checks` dan pemeriksaan sintaks lulus pada PR #9 |
-| Autentikasi dan kuota runtime | Belum diuji | Verifikasi token baru diuji secara statis; belum ada pengujian Google OAuth/Cloudflare; quota endpoint bukan meter kuota aktual |
+| Worker Gemini | Scaffold kode | Belum dideploy; belum ada OAuth UI, secret, atau request provider |
+| Autentikasi dan kuota runtime | Belum diuji | Verifikasi token statis; belum ada uji Google OAuth/Cloudflare atau meter kuota aktual |
 
 ## Fase 0 — batas audit statis
 
