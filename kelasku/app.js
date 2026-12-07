@@ -415,7 +415,7 @@ async function saveCommand(instruction) {
 }
 
 function validateBackup(data) {
-  if (!data || data.app !== "kelasku" || ![1, 2, 3].includes(data.schemaVersion) || !data.data || typeof data.data !== "object") {
+  if (!data || data.app !== "kelasku" || ![1, 2, 3, 4].includes(data.schemaVersion) || !data.data || typeof data.data !== "object") {
     throw new Error("File bukan cadangan Kelasku yang dikenali.");
   }
   for (const name of ["projects", "jobs", "activity"]) {
