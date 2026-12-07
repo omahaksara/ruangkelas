@@ -3,6 +3,7 @@ import {JOB_STATES,canTransition,transitionJob,validateGenerateRequest} from "..
 import {PROVIDERS,chooseProvider,assertProviderEnabled} from "../kelasku/core/providers.js";
 import {STUDIOS,getStudio} from "../kelasku/core/studios.js";
 import {normalizeRepositoryUrl} from "../kelasku/core/projects.js";
+import {APPROVAL_STATES,canTransitionApproval,transitionApproval,validateApprovalRequest} from "../kelasku/core/approvals.js";
 assert.equal(JOB_STATES.includes("paused"),true);
 assert.equal(canTransition("draft","queued"),true);
 assert.equal(canTransition("succeeded","running"),false);
@@ -29,3 +30,15 @@ assert.throws(()=>normalizeRepositoryUrl("http://github.com/omahaksara/ruangkela
 assert.throws(()=>normalizeRepositoryUrl("https://github.com/omahaksara"));
 assert.throws(()=>normalizeRepositoryUrl("https://evil.example/omahaksara/ruangkelas"));
 console.log("Kelasku core contracts passed.");
+
+assert.deepEqual(APPROVAL_STATES,["pending","approved","rejected","cancelled"]);
+assert.equal(canTransitionApproval("pending","approved"),true);
+assert.equal(canTransitionApproval("approved","rejected"),false);
+const approvalInput={actionType:"file_update",title:"Perbarui modul",description:"Mengubah file UI",impact:"Perlu uji ulang dan bisa dipulihkan dari git",projectId:"p1"};
+assert.equal(validateApprovalRequest(approvalInput).ok,true);
+assert.equal(validateApprovalRequest({...approvalInput,actionType:"run_shell"}).ok,false);
+assert.equal(validateApprovalRequest({...approvalInput,title:""}).ok,false);
+const approved=transitionApproval({id:"a1",status:"pending"}, "approved","owner","2026-12-07T00:00:00.000Z");
+assert.equal(approved.status,"approved"); assert.equal(approved.decidedBy,"owner");
+assert.throws(()=>transitionApproval(approved,"rejected"));
+console.log("Approval Center contracts passed.");
