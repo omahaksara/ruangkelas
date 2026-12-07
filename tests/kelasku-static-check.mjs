@@ -15,12 +15,14 @@ assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
-for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile"]) {
+for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
-for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob"]) {
+for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio"]) {
   assert.ok(app.includes(feature), `Missing feature: ${feature}`);
 }
+assert.ok(app.includes("./core/studios.js"), "Workspace UI must consume the central studio registry.");
+assert.ok(app.includes("activeStudio"), "Selected studio must persist as workspace context.");
 assert.ok(app.includes("ids.has(item.id)"), "Backup restore must reject duplicate record IDs.");
 assert.ok(app.includes("window.setTimeout(() => URL.revokeObjectURL(url), 1500)"), "Downloads must not revoke their object URL immediately.");
 assert.ok(storage.includes('"kelasku-workspace"'));
