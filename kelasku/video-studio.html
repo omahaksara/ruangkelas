@@ -31,7 +31,11 @@
 <label>Gaya<select id="overlayStyle"><option value="mint">Mint editorial</option><option value="yellow">Kuning punchy</option><option value="glass">Glass popup</option><option value="clean">Minimal putih</option><option value="neon">Neon highlight</option></select></label>
 <button id="addOverlay" class="wide">＋ Tambahkan ke timeline</button><div id="overlayList" class="layer-list"><p class="muted">Belum ada overlay.</p></div>
 </section>
-<section class="tool-card"><div class="card-head"><span class="number">03</span><div><small>AUDIO MIXER</small><h3>Musik & voice-over</h3></div></div><p>Tambahkan musik latar atau WAV narasi. Audio akan mengikuti posisi video dan masuk ke hasil ekspor WebM.</p><label class="file-label">Pilih musik / voice-over<input id="musicFile" type="file" accept="audio/*"></label><audio id="musicPlayer" controls preload="metadata"></audio><label>Volume audio<input id="musicVolume" type="range" min="0" max="1" step=".01" value=".25"></label><p id="musicStatus" class="status" role="status">Belum ada audio tambahan.</p></section>
+<section class="tool-card"><div class="card-head"><span class="number">03</span><div><small>AUDIO MIXER</small><h3>Musik & voice-over</h3></div></div>
+<p>Tambahkan satu track musik latar dan satu track narasi WAV. Keduanya disinkronkan dengan video dan dicampur ke hasil ekspor WebM.</p>
+<label class="file-label">Musik latar<input id="bgmFile" type="file" accept="audio/*"></label><audio id="bgmPlayer" controls preload="metadata"></audio><label>Volume musik<input id="bgmVolume" type="range" min="0" max="1" step=".01" value=".22"></label>
+<label class="file-label">Narasi / voice-over<input id="voiceFile" type="file" accept="audio/*"></label><audio id="voicePlayer" controls preload="metadata"></audio><label>Volume narasi<input id="voiceVolume" type="range" min="0" max="1" step=".01" value="1"></label>
+<p id="musicStatus" class="status" role="status">Belum ada musik atau voice-over tambahan.</p></section>
 <section class="tool-card"><div class="card-head"><span class="number">04</span><div><small>CAPTION DESIGN</small><h3>Gaya subtitle</h3></div></div>
 <label>Template<select id="captionStyle"><option value="bold">Bold Pop · kata tebal</option><option value="karaoke">Karaoke highlight</option><option value="box">Kotak kontras</option><option value="minimal">Minimal clean</option><option value="neon">Neon glow</option></select></label>
 <label>Ukuran teks<input id="captionSize" type="range" min="30" max="82" value="54"></label>
