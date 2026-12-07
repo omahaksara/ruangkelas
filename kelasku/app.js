@@ -1,4 +1,5 @@
-import { getAll, putRecord, addActivity, replaceAll, STORE_NAMES } from "./storage.js";
+import { getAll, putRecord, addActivity, replaceAll, setCurrentProject, STORE_NAMES } from "./storage.js";
+import { normalizeRepositoryUrl } from "./core/projects.js";
 import { STUDIOS, getStudio } from "./core/studios.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -32,9 +33,13 @@ async function refresh() {
 function render() {
   const projects = [...state.projects].sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
   $("#projectList").innerHTML = projects.map(project => `
-    <article class="project-card">
-      <div><strong>${escapeHTML(project.title)}</strong><small>${escapeHTML(project.goal || "Belum ada keterangan")} · Diperbarui ${safeDate(project.updatedAt)}</small></div>
-      <button type="button" data-project="${escapeHTML(project.id)}" aria-label="Pilih proyek ${escapeHTML(project.title)}">Pilih ↗</button>
+    <article class="project-card ${project.isCurrent ? "is-current" : ""}">
+      <div class="project-card-main">
+        <div class="project-title-row"><strong>${escapeHTML(project.title)}</strong>${project.isCurrent ? '<span class="current-project-tag">AKTIF</span>' : ""}</div>
+        <small>${escapeHTML(project.goal || "Belum ada keterangan")} · Diperbarui ${safeDate(project.updatedAt)}</small>
+        ${project.repositoryUrl ? `<a class="project-repo-link" href="${escapeHTML(project.repositoryUrl)}" target="_blank" rel="noopener noreferrer">↗ Buka repository GitHub</a>` : '<span class="project-repo-empty">Repository belum ditautkan</span>'}
+      </div>
+      <button type="button" data-project="${escapeHTML(project.id)}" aria-label="Pilih proyek ${escapeHTML(project.title)}" ${project.isCurrent ? "disabled" : ""}>${project.isCurrent ? "Sedang aktif" : "Jadikan aktif ↗"}</button>
     </article>`).join("");
   $("#emptyProjects").hidden = projects.length > 0;
   $("#projectTotal").textContent = String(projects.length);
@@ -67,13 +72,11 @@ function renderStudios() {
   $("#studioNotice").textContent = `Konteks aktif: ${STUDIOS.find(item => item.id === activeId)?.title || "Belum dipilih"}. Pemilihan ini hanya mengatur konteks workspace lokal; belum memanggil AI.`;
 }
 
-async function createProject(title, goal) {
+async function createProject(title, goal, repositoryUrl) {
   const now = new Date().toISOString();
-  const project = { id: crypto.randomUUID(), schemaVersion: 1, title, goal, status: "active", createdAt: now, updatedAt: now };
-  for (const existing of state.projects) {
-    if (existing.isCurrent) await putRecord("projects", { ...existing, isCurrent: false });
-  }
-  await putRecord("projects", { ...project, isCurrent: true });
+  const project = { id: crypto.randomUUID(), schemaVersion: 1, title, goal, repositoryUrl, status: "active", createdAt: now, updatedAt: now, isCurrent: false };
+  await putRecord("projects", project);
+  await setCurrentProject(project.id);
   await addActivity("project.created", title);
   await refresh();
   return project;
@@ -188,7 +191,8 @@ $("#projectForm").addEventListener("submit", async event => {
   const title = $("#projectTitle").value.trim();
   if (!title) return;
   try {
-    await createProject(title, $("#projectGoal").value.trim());
+    const repositoryUrl = normalizeRepositoryUrl($("#projectRepository").value);
+    await createProject(title, $("#projectGoal").value.trim(), repositoryUrl);
     $("#projectForm").reset();
     $("#projectForm").hidden = true;
     notify("Proyek dibuat.");
@@ -200,10 +204,7 @@ $("#projectList").addEventListener("click", async event => {
   const project = state.projects.find(item => item.id === button.dataset.project);
   if (!project) return;
   try {
-    for (const existing of state.projects) {
-      if (existing.id !== project.id && existing.isCurrent) await putRecord("projects", { ...existing, isCurrent: false });
-    }
-    await putRecord("projects", { ...project, isCurrent: true, updatedAt: new Date().toISOString() });
+    await setCurrentProject(project.id);
     notify("Proyek aktif: " + project.title);
     await refresh();
   } catch (error) { notify(error.message); }
