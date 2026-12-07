@@ -57,6 +57,20 @@
 <p id="aiConnectionMessage" class="microcopy" role="status">Belum ada Worker aktif. Konfigurasi dan deployment server diperlukan sebelum login dapat digunakan.</p>
 <p class="ai-data-warning">Peringatan privasi: gunakan hanya prompt umum yang tidak rahasia. Jangan kirim data siswa, nilai, identitas, catatan konseling, data klien, atau API key. Gemini API gratis dapat menggunakan input/output untuk peningkatan produk dan peninjauan manusia.</p>
 </section>
+
+      <section class="panel feature-center" aria-labelledby="featureHeading">
+        <div class="section-heading"><div><p class="eyebrow">OWNER CONTROL · FEATURE FLAGS</p><h2 id="featureHeading">Pusat Kendali Fitur</h2></div><span class="phase-tag">PENGATURAN LOKAL</span></div>
+        <p class="feature-intro">Pilih fitur yang boleh digunakan. Fitur yang belum memiliki mesin/model tetap terkunci. Kuota provider yang tidak bisa diverifikasi ditandai tidak diketahui—bukan dianggap gratis atau tak terbatas.</p>
+        <div class="feature-toolbar">
+          <label>Mode kerja<select id="workMode"><option value="manual">Manual · kendali penuh</option><option value="hybrid">Hybrid · AI dibantu kontrolmu</option><option value="auto">Otomatis · jalankan alur yang tersedia</option></select></label>
+          <label>Preset fitur<select id="featurePreset"><option value="minimal">Minimal</option><option value="local-only">Lokal saja</option><option value="balanced">Seimbang</option><option value="full">Semua yang didukung</option></select></label>
+          <label class="feature-search-label">Cari fitur<input id="featureSearch" type="search" placeholder="Cari nama fitur..."></label>
+          <label>Filter<select id="featureFilter"><option value="all">Semua</option><option value="active">Aktif</option><option value="off">Nonaktif</option><option value="unavailable">Belum tersedia</option><option value="experimental">Eksperimental</option></select></label>
+        </div>
+        <div class="feature-summary"><span id="featureEnabledCount">0 fitur aktif</span><span id="featureQuotaSummary">Kuota provider: belum diketahui</span></div>
+        <div id="featureGroups" class="feature-groups"></div>
+        <p id="featureModeNote" class="feature-note" role="status">Mode Hybrid: pekerjaan dapat disiapkan manual dan fitur lokal yang diaktifkan dapat digunakan. Otomasi AI penuh belum tersedia sebelum worker persisten dibangun.</p>
+      </section>
       <section class="workspace-grid">
         <div class="panel projects-panel">
           <div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>Proyek</h2></div><button id="newProjectButton" class="button button-outline" type="button">＋ Proyek</button></div>
