@@ -73,6 +73,7 @@ assert.ok(sw.includes("./core/contracts.js"), "Service worker must cache shared 
 assert.ok(sw.includes("shellUrls.has(url.href)"), "Service worker must cache only explicitly listed shell files.");
 assert.ok(sw.includes("if (!shellUrls.has(url.href)) return;"), "Service worker must ignore all non-shell requests.");
 assert.ok(videoJs.includes("state.restorePending=true"), "Restored edits must survive relinking the source video.");
+assert.ok(videoJs.includes("state.restorePending=false"), "Source relinking must clear the pending restore flag.");
 console.log("Kelasku static foundation checks passed.");
 
 assert.ok(videoHtml.includes('id="projectImport"'), "Video Studio must expose project restore.");
