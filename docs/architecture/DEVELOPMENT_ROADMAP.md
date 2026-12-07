@@ -7,7 +7,8 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 | Fase | Ruang lingkup | Kriteria selesai |
 |---|---|---|
 | 0 | Audit statis repo, kontrak data, branch, 9 dokumen | Audit statis terdokumentasi; batas sistem jelas; tidak ada perubahan aplikasi lama |
-| 1 | Shell PWA statis, Command Center mock, settings, IndexedDB, export/restore | Struktur tersedia; browser mobile/desktop, persistensi reload, ekspor/pulihkan, dan offline runtime masih perlu diuji |\n| 1.5 | Studio registry, provider catalog, API request contract, job state machine | Core contracts lulus CI; UI dan persistence integration menyusul |
+| 1 | Shell PWA statis, Command Center mock, settings, IndexedDB, export/restore | Struktur tersedia; browser mobile/desktop, persistensi reload, ekspor/pulihkan, dan offline runtime masih perlu diuji |
+| 1.5 | Studio registry, provider catalog, API request contract, job state machine | Core contracts lulus CI; UI dan persistence integration menyusul |
 | 2 | Worker, login pemilik, Gemini adapter | Token diverifikasi; secret tidak di klien; batas input/rate diuji; satu request berhasil |
 | 3 | Planner/runner, 4 agen konfigurasi, job checkpoint, call budget | Job multi-step dapat pause/resume; schema validation dan batas panggilan diuji |
 | 4 | Project memory, Approval Center, Activity Log | Proyek bisa dilanjutkan; operasi sensitif tertahan sampai disetujui |
@@ -16,7 +17,10 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 | 7 | Education Studio bridge baca-saja, lalu Writing/Research | Hanya melalui API resmi; tidak menulis store lama; data siswa tidak dikirim |
 | 8 | Automasi terjadwal terbatas | Hanya tugas ringan, dengan batas dan persetujuan; tidak mengklaim agen 24/7 |
 
-## Progres yang sudah memiliki bukti\n\n| Blueprint platform Kelasku | Ditambahkan pada branch pengembangan | Kontrak domain, API versioning, keamanan, data classification, approval, job lifecycle, provider adapters, dan urutan implementasi terdokumentasi; belum berarti semua runtime tersedia |\n| Core contracts | Ditambahkan pada branch pengembangan | Registry studio/provider, validasi request, state transition, dan unit checks disiapkan; CI akan memverifikasi pada PR |
+## Progres yang sudah memiliki bukti
+
+| Blueprint platform Kelasku | Ditambahkan pada branch pengembangan | Kontrak domain, API versioning, keamanan, data classification, approval, job lifecycle, provider adapters, dan urutan implementasi terdokumentasi; belum berarti semua runtime tersedia |
+| Core contracts | Ditambahkan pada branch pengembangan | Registry studio/provider, validasi request, state transition, dan unit checks disiapkan; CI akan memverifikasi pada PR |
 
 | Bagian | Status | Bukti / batasan |
 |---|---|---|
