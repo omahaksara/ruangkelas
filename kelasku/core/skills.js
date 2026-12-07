@@ -22,7 +22,7 @@ export function validateSkill(skill,{trustedBuiltin=false}={}) {
  if(skill.executable===true||skill.code!==undefined||skill.script!==undefined||skill.endpoint!==undefined) return {ok:false,error:"EXECUTABLE_SKILL_FORBIDDEN"};
  if(skill.enabled===true&&!trustedBuiltin) return {ok:false,error:"UNTRUSTED_SKILL_DISABLED"};
  if(skill.trust==="builtin"&&!trustedBuiltin) return {ok:false,error:"BUILTIN_TRUST_FORGED"};
- if(Object.keys(skill).some(key=>/(token|secret|api.?key|credential|password)/i.test(key))) return {ok:false,error:"SECRET_FIELD_FORBIDDEN"};
+ if(Object.keys(skill).some(key=>/(secret|api.?key|credential|password|access.?token|refresh.?token)/i.test(key))) return {ok:false,error:"SECRET_FIELD_FORBIDDEN"};
  return {ok:true};
 }
 export function getSkill(id){return BUILTIN_SKILLS.find(skill=>skill.id===id)||null;}
