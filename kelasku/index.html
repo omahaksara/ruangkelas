@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#15231f">
   <meta name="description" content="Kelasku — ruang kerja pribadi untuk mengelola proyek dan pekerjaan.">
-  <title>Kelasku — Workspace</title>
+  <title>Kelasku — AI Company Workspace</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -13,21 +13,33 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Kelasku beranda"><span class="brand-mark">K</span><span><strong>kelasku</strong><small>PERSONAL WORKSPACE</small></span></a>
+      <a class="brand" href="./" aria-label="Kelasku beranda"><span class="brand-mark">K</span><span><strong>kelasku</strong><small>AI COMPANY WORKSPACE</small></span></a>
       <div class="top-actions"><span id="connectionState" class="status-pill"><i></i> Memeriksa...</span><button id="installButton" class="button button-quiet" hidden>Pasang aplikasi</button></div>
     </header>
 
     <main>
       <section class="hero">
-        <div><p class="eyebrow">RUANG KERJA PRIBADI</p><h1>Semua pekerjaan,<br><em>satu tempat.</em></h1><p class="hero-copy">Simpan ide, atur proyek, dan lanjutkan pekerjaan tanpa kehilangan konteks.</p></div>
-        <div class="hero-stamp"><span>01</span><small>WORKSPACE<br>FOUNDATION</small></div>
+        <div><p class="eyebrow">YOUR PRIVATE AI COMPANY</p><h1>Satu tim.<br><em>Semua bisa dikerjakan.</em></h1><p class="hero-copy">Kamu menentukan arah. CEO membagi pekerjaan. Para spesialis membangun, meneliti, merancang, dan memeriksa hasil dalam satu ruang kendali.</p></div>
+        <div class="hero-stamp"><span>01</span><small>OWNER<br>CONTROL ROOM</small></div>
       </section>
 
+      <section class="team-command panel" aria-labelledby="teamHeading">
+        <div class="team-command-head">
+          <div><p class="eyebrow">THE AI ORGANIZATION</p><h2 id="teamHeading">Ruang kendali perusahaan</h2><p class="team-lead">Satu CEO mengoordinasikan para direktur. Semua keputusan penting tetap milik pemilik.</p></div>
+          <div class="owner-seal"><span>OWNER</span><strong>YOU</strong><small>FINAL AUTHORITY</small></div>
+        </div>
+        <div class="company-metrics">
+          <div><span>DIVISI</span><strong id="teamDivisionTotal">7</strong></div><div><span>AGEN TERDAFTAR</span><strong id="teamAgentTotal">8</strong></div><div><span>PEKERJAAN TERSIMPAN</span><strong id="teamJobTotal">0</strong></div><div><span>DALAM ANTREAN</span><strong id="teamQueueTotal">0</strong></div>
+        </div>
+        <div class="ceo-strip"><span class="agent-avatar ceo-avatar">CEO</span><div><strong>Direktur Utama</strong><small>Koordinator perusahaan · melapor langsung kepada pemilik</small></div><span class="catalog-chip">KATALOG / BELUM AKTIF</span></div>
+        <div id="agentRoster" class="agent-roster"></div>
+        <p class="team-footnote">Saat ini struktur, penugasan, dan status kerja disimpan lokal. Agen belum bekerja mandiri di latar belakang sampai runtime dan worker persisten tersedia.</p>
+      </section>
       <section class="command-panel panel">
-        <div class="section-heading"><div><p class="eyebrow">COMMAND CENTER</p><h2>Apa yang ingin dikerjakan?</h2></div><span class="phase-tag">FASE 1 · MODE LOKAL</span></div>
+        <div class="section-heading"><div><p class="eyebrow">OWNER COMMAND</p><h2>Berikan mandat kepada tim</h2></div><span class="phase-tag">FASE 1 · MODE LOKAL</span></div>
         <form id="commandForm">
           <label class="sr-only" for="commandInput">Instruksi pekerjaan</label>
-          <textarea id="commandInput" rows="3" maxlength="5000" placeholder="Contoh: Susun rencana konten literasi untuk satu minggu..." required></textarea>
+          <textarea id="commandInput" rows="3" maxlength="5000" placeholder="Contoh: Buat video TikTok dari bahan ini. Temukan momen paling kuat, tulis hook, susun subtitle, lalu siapkan hasil untuk saya tinjau..." required></textarea>
           <div class="command-footer"><span id="charCount">0 / 5000</span><div class="command-actions"><button class="button button-outline" id="runAIButton" type="button" disabled>Kirim ke AI</button><button class="button button-primary" type="submit">Simpan lokal <span aria-hidden="true">↗</span></button></div></div>
         </form>
         <p class="notice"><span aria-hidden="true">ⓘ</span> Simpan lokal tidak mengirim data ke luar. Tombol Kirim ke AI hanya aktif setelah koneksi dan login pemilik berhasil.</p><div id="aiResult" class="ai-result" hidden aria-live="polite"></div>
