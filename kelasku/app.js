@@ -60,7 +60,7 @@ async function createProject(title, goal) {
 
 async function saveCommand(instruction) {
   const now = new Date().toISOString();
-  const project = state.projects.find(item => item.status === "active");
+  const project = state.projects.find(item => item.isCurrent === true);
   const job = {
     id: crypto.randomUUID(),
     schemaVersion: 1,
