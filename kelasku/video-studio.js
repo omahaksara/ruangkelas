@@ -1,7 +1,8 @@
 import { isFeatureEnabled } from "./core/features.js";
 const $=s=>document.querySelector(s);
 if(!isFeatureEnabled("video.editor")){document.body.innerHTML="<main style=\"font:16px system-ui;max-width:620px;margin:12vh auto;padding:24px;color:#edf5f5;background:#101c27;border-radius:18px\"><h1>Video Studio dinonaktifkan</h1><p>Aktifkan kembali fitur ini melalui Pusat Kendali Fitur di Kelasku.</p><a href=\"./\" style=\"color:#9be7c4\">Kembali ke Kelasku</a></main>";throw new Error("Video Studio dinonaktifkan dari Pusat Kendali Fitur.");}
-const video=$("#sourceVideo"),canvas=$("#preview"),ctx=canvas.getContext("2d");\nconst audioMixerEnabled=isFeatureEnabled("audio.mixer");["#bgmFile","#voiceFile","#bgmVolume","#voiceVolume"].forEach(selector=>{$(selector).disabled=!audioMixerEnabled});if(!audioMixerEnabled)$("#musicStatus").textContent="Audio Mixer dinonaktifkan di Pusat Kendali Fitur.";
+const video=$("#sourceVideo"),canvas=$("#preview"),ctx=canvas.getContext("2d");
+const audioMixerEnabled=isFeatureEnabled("audio.mixer");["#bgmFile","#voiceFile","#bgmVolume","#voiceVolume"].forEach(selector=>{$(selector).disabled=!audioMixerEnabled});if(!audioMixerEnabled)$("#musicStatus").textContent="Audio Mixer dinonaktifkan di Pusat Kendali Fitur.";
 const state={url:null,file:null,overlays:[],cues:[],transcriber:null,audioContext:null,mediaSource:null,audioDestination:null,bgmUrl:null,bgmSource:null,bgmGain:null,voiceUrl:null,voiceSource:null,voiceGain:null,rendering:false};
 const fmt=n=>{n=Math.max(0,Number(n)||0);return String(Math.floor(n/60)).padStart(2,"0")+":"+String(Math.floor(n%60)).padStart(2,"0")};
 function setStatus(text){$("#transcribeStatus").textContent=text}
