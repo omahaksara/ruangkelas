@@ -48,6 +48,23 @@ function render() {
       <div class="job-meta">${escapeHTML(job.projectTitle || "Tanpa proyek")} · ${safeDate(job.createdAt)}</div>
     </article>`).join("");
   $("#emptyJobs").hidden = jobs.length > 0;
+  renderStudios();
+}
+
+function readSettings() {
+  try { return JSON.parse(localStorage.getItem(settingsKey) || "{}"); }
+  catch { return {}; }
+}
+
+function renderStudios() {
+  const activeId = readSettings().activeStudio || "education";
+  $("#studioList").innerHTML = STUDIOS.map(studio => `
+    <article class="studio-card ${studio.id === activeId ? "is-active" : ""}">
+      <div class="studio-card-top"><span class="studio-icon" aria-hidden="true">${studio.id === "education" ? "▤" : studio.id === "writing" ? "✎" : studio.id === "research" ? "⌕" : studio.id === "development" ? "⌘" : studio.id === "content" ? "▶" : studio.id === "business" ? "◇" : "▦"}</span><span class="studio-status">${escapeHTML(studio.status.toUpperCase())}</span></div>
+      <strong>${escapeHTML(studio.title)}</strong><p>${escapeHTML(studio.description)}</p>
+      <button type="button" data-studio="${escapeHTML(studio.id)}">${studio.id === activeId ? "Konteks aktif" : "Gunakan studio"}</button>
+    </article>`).join("");
+  $("#studioNotice").textContent = `Konteks aktif: ${STUDIOS.find(item => item.id === activeId)?.title || "Belum dipilih"}. Pemilihan ini hanya mengatur konteks workspace lokal; belum memanggil AI.`;
 }
 
 async function createProject(title, goal) {
