@@ -9,6 +9,7 @@ on:
       - "tests/kelasku-core-check.mjs"
       - "tests/agent-protocol-check.mjs"
       - ".github/workflows/kelasku-quality.yml"
+      - ".github/workflows/agent-task-intake.yml"
   pull_request:
     branches: ["main"]
     paths:
