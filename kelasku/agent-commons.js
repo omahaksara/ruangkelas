@@ -1,6 +1,6 @@
 import {getAll,putRecord,addActivity} from "./storage.js";
 import {BUILTIN_AGENTS} from "./core/agents.js";
-import {toGitHubIssuePacket,makeAgentTaskEnvelope} from "./core/agent-protocol.js";
+import {toGitHubIssuePacket} from "./core/agent-protocol.js";
 const $=s=>document.querySelector(s);
 const channels=[["lounge","ruang-santai","Obrolan bebas dan ide spontan"],["direksi","ruang-direksi","Arahan CEO dan keputusan"],["research","ruang-riset","Temuan dan sumber"],["creative","ruang-kreatif","Ide, naskah, visual, audio, video"],["engineering","ruang-teknologi","Kode, sistem, integrasi"],["operations","ruang-operasional","Koordinasi dan laporan"],["audit","ruang-audit","Pemeriksaan dan risiko"]];
 let activeChannel="lounge",messages=[],tasks=[];
