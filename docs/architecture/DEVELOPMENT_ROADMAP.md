@@ -10,14 +10,14 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 | 1 | Shell PWA, Command Center lokal, IndexedDB, ekspor/pulihkan | Browser mobile/desktop, persistensi reload, ekspor/pulihkan, dan offline runtime diuji |
 | 1.5 | Studio registry, provider catalog, API contract, job state machine | Core tests dan CI lulus; runtime browser diverifikasi |
 | 2 | Worker, login pemilik, provider adapter pertama | Auth, secret, batas input, rate limit, dan request dummy diuji |
-| 3 | Planner/runner, agent roles, job checkpoint, call budget | Job multi-langkah dapat pause/resume dengan batas eksekusi |
+| 3 | Planner/runner, agent roles, job checkpoint, call budget | AI planner nyata, job multi-langkah dapat pause/resume dengan batas eksekusi |
 | 4 | Project memory, Approval Center, Activity Log | Memori/artefak per proyek, timeline lokal, dan Approval Center lokal tersedia; belum ada eksekusi aksi |
 | 5 | Drive backup opsional, kemudian Sheets bila diperlukan | OAuth scope minimum; backup/restore lintas sesi diuji |
 | 6 | Provider tambahan/fallback opt-in | Provider dapat diganti; tidak ada paid fallback otomatis |
 | 7 | Education Studio bridge baca-saja, lalu Writing/Research | Integrasi melalui API resmi; store lama tidak ditulis; data siswa tidak dikirim |
 | 8 | Automasi terjadwal terbatas | Tugas ringan dengan batas dan persetujuan; tanpa klaim agen 24/7 |
 
-## Progres yang sudah memiliki bukti
+## Progres yang sudah memiliki bukti\n\n| AI Runtime lokal | Kontrak dan mock test di PR #12 | Template planner, provider adapter interface, batas 8 langkah/4 panggilan/40.000 karakter/2.048 token, pembatalan, tool allowlist dan approval ID; belum ada provider live, UI runner, atau deployment |
 
 | Bagian | Status | Bukti / batasan |
 |---|---|---|
