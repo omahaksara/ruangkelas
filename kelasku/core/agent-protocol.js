@@ -1,3 +1,4 @@
+import {getAgent} from "./agents.js";
 export const AGENT_TASK_SCHEMA = "kelasku.agent-task.v1";
 export const AGENT_TASK_MARKER = "<!-- kelasku-agent-task:v1 -->";
 const MAX_TITLE = 160;
