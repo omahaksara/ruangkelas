@@ -96,11 +96,12 @@ export async function deleteRecord(storeName, id) {
   await done;
 }
 
-export async function addActivity(action, detail = "") {
+export async function addActivity(action, detail = "", projectId = null) {
   return putRecord("activity", {
     id: crypto.randomUUID(),
     action,
     detail,
+    projectId: typeof projectId === "string" && projectId ? projectId : null,
     createdAt: new Date().toISOString()
   });
 }
