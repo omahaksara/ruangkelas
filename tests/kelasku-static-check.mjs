@@ -32,6 +32,7 @@ assert.ok(storage.includes("await Promise.all([requestResult"), "Reads and write
 assert.ok(!app.includes("ruangkelas-"), "Kelasku app must not access RuangKelas storage keys.");
 assert.ok(!storage.includes("ruangkelas-"), "Kelasku storage adapter must not access RuangKelas storage keys.");
 assert.ok(sw.includes("SHELL_FILES"));
+assert.ok(sw.includes("./core/studios.js"), "Service worker must cache imported studio registry for offline launch.");
 assert.ok(sw.includes("shellUrls.has(url.href)"), "Service worker must cache only explicitly listed shell files.");
 assert.ok(sw.includes("if (!shellUrls.has(url.href)) return;"), "Service worker must ignore all non-shell requests.");
 console.log("Kelasku static foundation checks passed.");
