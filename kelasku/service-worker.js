@@ -1,5 +1,5 @@
-const CACHE_NAME = "kelasku-shell-v12";
-const SHELL_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./storage.js", "./core/studios.js", "./core/projects.js", "./core/contracts.js", "./core/approvals.js", "./core/ai-runtime.js", "./core/ai-client.js", "./core/agents.js", "./core/skills.js", "./core/orchestration.js", "./core/features.js", "./core/creative-project.js", "./core/creative-assets.js", "./creative-studio.html", "./creative-studio.css", "./creative-studio.js", "./video-studio.html", "./video-studio.css", "./video-studio.js", "./manifest.json", "./icon.svg"];
+const CACHE_NAME = "kelasku-shell-v13";
+const SHELL_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./storage.js", "./core/studios.js", "./core/projects.js", "./core/contracts.js", "./core/approvals.js", "./core/ai-runtime.js", "./core/ai-client.js", "./core/agents.js", "./core/skills.js", "./core/orchestration.js", "./core/features.js", "./core/creative-project.js", "./core/creative-assets.js", "./core/creative-illustrations.js", "./creative-studio.html", "./creative-studio.css", "./creative-studio.js", "./video-studio.html", "./video-studio.css", "./video-studio.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
