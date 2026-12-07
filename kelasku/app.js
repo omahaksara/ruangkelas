@@ -5,6 +5,8 @@ import { transitionApproval, validateApprovalRequest } from "./core/approvals.js
 import { STUDIOS, getStudio } from "./core/studios.js";
 import { createTaskPlan, runTaskPlan } from "./core/ai-runtime.js";
 import { mountGoogleSignIn, clearGoogleCredential, callAI, hasGoogleCredential, validateWorkerEndpoint } from "./core/ai-client.js";
+import { BUILTIN_AGENTS } from "./core/agents.js";
+import { assignWork, createWorkRun, transitionRun, setRunStep } from "./core/orchestration.js";
 
 const $ = (selector) => document.querySelector(selector);
 const state = { projects: [], jobs: [], memory: [], artifacts: [], approvals: [], activity: [], deferredInstall: null, aiBusy: false };
@@ -53,6 +55,7 @@ function render() {
   $("#projectTotal").textContent = String(projects.length);
   $("#jobTotal").textContent = String(state.jobs.length);
   $("#queuedTotal").textContent = String(state.jobs.filter(job => job.status === "queued").length);
+  renderTeam();
 
   const jobs = [...state.jobs].sort((a,b) => Number(b.status === "queued") - Number(a.status === "queued") || b.createdAt.localeCompare(a.createdAt)).slice(0,12);
   $("#jobList").innerHTML = jobs.map(job => {
@@ -69,6 +72,8 @@ function render() {
     <article class="job-item">
       <div class="job-top"><strong>${escapeHTML(job.title)}</strong><span class="job-state">${escapeHTML(job.statusLabel)}</span></div>
       <p>${escapeHTML(job.instruction)}</p>
+      ${job.assignment ? '<div class="job-assignment"><span>PIC</span><strong>'+escapeHTML(job.assignment.agentName)+'</strong><span>· Review '+escapeHTML(job.assignment.reviewerName)+'</span></div>' : ""}
+      ${job.run ? '<div class="run-progress"><span class="run-state">'+escapeHTML(job.run.status.toUpperCase())+'</span>'+job.run.steps.map(step=>'<span class="run-step '+escapeHTML(step.status)+'">'+escapeHTML(step.label)+'</span>').join("")+'</div>' : ""}
       ${job.output ? `<details class="job-output"><summary>Lihat hasil AI</summary><p>${escapeHTML(job.output)}</p></details>` : ""}
       <div class="job-meta">${escapeHTML(job.projectTitle || "Tanpa proyek")} · ${escapeHTML(job.studioTitle || "Studio belum dipilih")} · ${safeDate(job.createdAt)}</div>
       ${actions ? `<div class="job-actions">${actions}</div>` : ""}
@@ -81,6 +86,15 @@ function render() {
   renderActivityTimeline();
 }
 
+function renderTeam() {
+  const queued = state.jobs.filter(job => ["queued","planning","running","reviewing"].includes(job.run?.status || job.status)).length;
+  $("#teamJobTotal").textContent = String(state.jobs.length); $("#teamQueueTotal").textContent = String(queued);
+  $("#teamAgentTotal").textContent = String(BUILTIN_AGENTS.length); $("#teamDivisionTotal").textContent = "7";
+  const labels = {"agent.education":"PENDIDIKAN","agent.research":"RISET","agent.editor":"EDITORIAL","agent.engineering":"TEKNOLOGI","agent.business":"OPERASIONAL","agent.librarian":"ARSIP","agent.auditor":"AUDIT"};
+  const icons = {"agent.education":"EDU","agent.research":"R&D","agent.editor":"EDIT","agent.engineering":"DEV","agent.business":"OPS","agent.librarian":"LIB","agent.auditor":"QA"};
+  $("#agentRoster").innerHTML = BUILTIN_AGENTS.filter(agent=>agent.id!=="agent.ceo").map(agent=>
+    '<article class="agent-card"><div class="agent-card-top"><span class="agent-avatar">'+(icons[agent.id]||"AI")+'</span><span class="agent-status">TERDAFTAR</span></div><small>'+(labels[agent.id]||"DIVISI")+'</small><strong>'+escapeHTML(agent.name)+'</strong><p>'+escapeHTML(agent.title)+'</p><span class="agent-skill-count">'+agent.skillIds.length+' skill · '+escapeHTML(agent.permissionProfile.replaceAll("_"," "))+'</span></article>').join("");
+}
 function renderProjectLibrary() {
   const project = state.projects.find(item => item.isCurrent === true);
   const heading = $("#libraryProject");
@@ -258,6 +272,10 @@ async function runInstructionWithAI(instruction) {
   const queued = transitionJob(job, "queued");
   const planning = transitionJob(queued, "planning");
   const running = transitionJob(planning, "running");
+  running.assignment = job.assignment || assignWork(job);
+  running.run = transitionRun(transitionRun(job.run || createWorkRun(job, now), "planning"), "running");
+  running.run = setRunStep(running.run, running.run.steps[0].id, "succeeded");
+  running.run = setRunStep(running.run, running.run.steps[1].id, "running");
   running.statusLabel = "SEDANG DIKERJAKAN AI";
   await putRecord("jobs", running);
   await addActivity("job.started", job.id, project?.id || null);
@@ -274,7 +292,12 @@ async function runInstructionWithAI(instruction) {
       }) } }
     });
     const output = result.outputs.map(item => item.output).join("\n\n");
+    let completedRun = transitionRun(running.run, "reviewing");
+    completedRun = setRunStep(completedRun, completedRun.steps[1].id, "succeeded");
+    completedRun = setRunStep(completedRun, completedRun.steps[2].id, "succeeded");
+    completedRun = transitionRun(completedRun, "succeeded");
     const succeeded = transitionJob(running, "succeeded");
+    succeeded.run = completedRun;
     succeeded.statusLabel = "SELESAI · AI";
     succeeded.output = output;
     succeeded.provider = "gemini";
@@ -285,7 +308,9 @@ async function runInstructionWithAI(instruction) {
     await refresh();
     notify("AI menyelesaikan pekerjaan. Hasil tersimpan di pekerjaan lokal.");
   } catch (error) {
+    const failedRun = transitionRun(running.run, "failed");
     const failed = transitionJob(running, "failed");
+    failed.run = setRunStep(failedRun, failedRun.steps[1].id, "failed");
     failed.statusLabel = "GAGAL · " + error.message;
     failed.error = error.message;
     failed.updatedAt = new Date().toISOString();
@@ -325,7 +350,10 @@ async function saveCommand(instruction) {
     createdAt: now,
     updatedAt: now
   };
+  job.assignment = assignWork(job);
+  job.run = createWorkRun(job, now);
   await putRecord("jobs", job);
+  await addActivity("job.assigned", `${job.title} → ${job.assignment.agentName}`, project?.id || null);
   await addActivity("job.saved", job.id, project?.id || null);
   await refresh();
   $("#commandInput").value = "";
