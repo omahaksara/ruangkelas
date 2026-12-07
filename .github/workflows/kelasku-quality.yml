@@ -16,6 +16,8 @@ on:
       - "kelasku/**"
       - "tests/kelasku-static-check.mjs"
       - "tests/kelasku-core-check.mjs"
+      - "tests/agent-protocol-check.mjs"
+      - ".github/workflows/agent-task-intake.yml"
       - ".github/workflows/kelasku-quality.yml"
 
 jobs:
