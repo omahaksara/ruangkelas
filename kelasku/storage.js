@@ -97,3 +97,26 @@ export async function addActivity(action, detail = "") {
 }
 
 export const STORE_NAMES = STORES;
+
+export async function setCurrentProject(projectId) {
+  const db = await openDatabase();
+  const tx = db.transaction("projects", "readwrite");
+  const done = transactionDone(tx, "Pemilihan proyek aktif gagal.");
+  const store = tx.objectStore("projects");
+  const request = store.getAll();
+  request.onsuccess = () => {
+    const projects = request.result;
+    if (projectId && !projects.some(project => project.id === projectId)) {
+      tx.abort();
+      return;
+    }
+    const now = new Date().toISOString();
+    for (const project of projects) {
+      const isCurrent = project.id === projectId;
+      store.put(isCurrent
+        ? { ...project, isCurrent: true, updatedAt: now }
+        : { ...project, isCurrent: false });
+    }
+  };
+  await done;
+}
