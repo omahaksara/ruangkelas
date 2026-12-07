@@ -28,6 +28,8 @@ function escapeHTML(value) {
 async function refresh() {
   state.projects = await getAll("projects");
   state.jobs = await getAll("jobs");
+  state.memory = await getAll("memory");
+  state.artifacts = await getAll("artifacts");
   render();
 }
 
@@ -68,8 +70,8 @@ function render() {
   }).join("");
   $("#emptyJobs").hidden = jobs.length > 0;
   renderStudios();
+  renderProjectLibrary();
 }
-
 
 function renderProjectLibrary() {
   const project = state.projects.find(item => item.isCurrent === true);
@@ -203,7 +205,7 @@ Isi cadangan: ${counts}
 Ekspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) return;
   const current = {};
   for (const name of STORE_NAMES) current[name] = await getAll(name);
-  const safety = { app: "kelasku", schemaVersion: 1, exportedAt: new Date().toISOString(), data: current };
+  const safety = { app: "kelasku", schemaVersion: 2, exportedAt: new Date().toISOString(), data: current };
   const safetyBlob = new Blob([JSON.stringify(safety, null, 2)], { type: "application/json" });
   downloadBlob(safetyBlob, `kelasku-before-restore-${new Date().toISOString().slice(0,10)}.json`);
   await replaceAll(data);
