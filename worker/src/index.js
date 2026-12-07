@@ -36,7 +36,7 @@ async function verifyOwner(request,env) {
     String(c.email||"").toLowerCase()!==String(env.OWNER_EMAIL||"").toLowerCase()||
     !Number.isFinite(c.exp)||c.exp<=now||(c.iat&&c.iat>now+60)) throw new Error("Akses ditolak. Akun Google bukan pemilik Kelasku.");
 }
-const configured=e=>Boolean(e.ALLOWED_ORIGIN&&e.GOOGLE_CLIENT_ID&&e.OWNER_EMAIL&&e.GEMINI_MODEL&&e.GEMINI_API_KEY);
+const configured=e=>Boolean(e.ALLOWED_ORIGIN && e.GOOGLE_CLIENT_ID && !e.GOOGLE_CLIENT_ID.startsWith("ISI_") && e.OWNER_EMAIL && !e.OWNER_EMAIL.startsWith("ISI_") && e.GEMINI_MODEL && !e.GEMINI_MODEL.startsWith("ISI_") && e.GEMINI_API_KEY);
 
 async function generate(req,env,origin) {
   if(!configured(env)) return reply({error:"Worker belum dikonfigurasi lengkap."},503,origin);

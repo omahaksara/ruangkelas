@@ -7,7 +7,7 @@ workers_dev = true
 ALLOWED_ORIGIN = "https://omahaksara.github.io"
 GOOGLE_CLIENT_ID = "ISI_CLIENT_ID_GOOGLE"
 OWNER_EMAIL = "ISI_EMAIL_PEMILIK"
-GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_MODEL = "ISI_MODEL_GRATIS_YANG_TERSEDIA"
 
 # GEMINI_API_KEY wajib ditambahkan sebagai Cloudflare Secret.
 # Jangan pernah menyimpan API key di file ini atau di frontend.

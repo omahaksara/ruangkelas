@@ -7,4 +7,7 @@ for(const x of ["RSASSA-PKCS1-v1_5","c.aud!==env.GOOGLE_CLIENT_ID","c.email_veri
  assert.ok(s.includes(x),"Missing contract: "+x);
 assert.ok(!c.includes("GEMINI_API_KEY ="),"API key must not be stored in wrangler vars.");
 assert.ok(d.includes("Belum dideploy")&&d.includes("Belum ada login UI"),"Deployment limitations must be disclosed.");
+assert.ok(s.includes('!e.GOOGLE_CLIENT_ID.startsWith("ISI_")') && s.includes('!e.GEMINI_MODEL.startsWith("ISI_")'),"Placeholder credentials must fail closed.");
+assert.ok(c.includes('GEMINI_MODEL = "ISI_MODEL_GRATIS_YANG_TERSEDIA"'),"Model selection must not be guessed.");
+assert.ok(d.includes("human reviewer"),"Free-tier data policy must be disclosed.");
 console.log("Kelasku Worker contract checks passed.");
