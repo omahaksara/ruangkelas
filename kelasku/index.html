@@ -96,6 +96,20 @@
         <div id="jobList" class="job-list"></div>
         <p id="emptyJobs" class="empty-state">Belum ada pekerjaan tersimpan.</p>
       </section>
+      <section class="panel approval-panel">
+        <div class="section-heading"><div><p class="eyebrow">OWNER APPROVAL CENTER</p><h2>Pusat persetujuan</h2></div><span class="microcopy" id="approvalProject">Pilih proyek aktif terlebih dahulu</span></div>
+        <p class="approval-warning">Gerbang kendali lokal. Permintaan di bawah ini dicatat dan diputuskan pemilik; persetujuan belum mengeksekusi AI, mengubah GitHub, atau mengakses layanan eksternal.</p>
+        <div class="approval-grid">
+          <form id="approvalForm" class="library-form">
+            <label for="approvalType">Jenis tindakan</label><select id="approvalType"><option value="repository_change">Perubahan repository</option><option value="file_create">Membuat file</option><option value="file_update">Mengubah file</option><option value="file_delete">Menghapus file</option><option value="external_access">Akses layanan eksternal</option><option value="cross_project">Aksi lintas proyek</option><option value="other">Lainnya</option></select>
+            <label for="approvalTitle">Judul permintaan</label><input id="approvalTitle" maxlength="120" required placeholder="Contoh: Tambahkan modul pencarian">
+            <label for="approvalDescription">Apa yang akan dilakukan?</label><textarea id="approvalDescription" rows="3" maxlength="2000" required placeholder="Uraikan file, data, atau sistem yang akan disentuh"></textarea>
+            <label for="approvalImpact">Dampak dan risiko</label><textarea id="approvalImpact" rows="3" maxlength="2000" required placeholder="Jelaskan dampak, risiko, dan cara pemulihan"></textarea>
+            <button class="button button-primary" type="submit">Catat permintaan</button>
+          </form>
+          <div class="approval-queue"><div class="approval-summary"><span>Menunggu keputusan</span><strong id="approvalTotal">0</strong></div><div id="approvalList" class="approval-list"></div><p id="emptyApprovals" class="empty-state">Belum ada permintaan untuk proyek ini.</p></div>
+        </div>
+      </section>
       <section class="panel timeline-panel">
         <div class="section-heading"><div><p class="eyebrow">ACTIVITY TIMELINE</p><h2>Jejak aktivitas</h2></div><span class="microcopy" id="activityProject">Riwayat workspace</span></div>
         <div class="timeline-summary"><span>Aktivitas terbaru</span><strong id="timelineTotal">0</strong></div>
