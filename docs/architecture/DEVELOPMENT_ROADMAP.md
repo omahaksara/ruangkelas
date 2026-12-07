@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status: shell + platform foundation + Project Hub + Project Memory/Artifact Library + Activity Timeline pada PR #12 (draft) · 7 Desember 2026**
+**Status: shell + platform foundation + Project Hub + Project Memory/Artifact Library + Activity Timeline + Approval Center pada PR #12 (draft) · 7 Desember 2026**
 
 Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasan, dan keputusan lanjut. Tidak ada fitur yang dianggap berjalan hanya karena file dibuat.
 
@@ -11,7 +11,7 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 | 1.5 | Studio registry, provider catalog, API contract, job state machine | Core tests dan CI lulus; runtime browser diverifikasi |
 | 2 | Worker, login pemilik, provider adapter pertama | Auth, secret, batas input, rate limit, dan request dummy diuji |
 | 3 | Planner/runner, agent roles, job checkpoint, call budget | Job multi-langkah dapat pause/resume dengan batas eksekusi |
-| 4 | Project memory, Approval Center, Activity Log | Memori/artefak per proyek dan timeline lokal sudah tersedia; Approval Center belum dibangun |
+| 4 | Project memory, Approval Center, Activity Log | Memori/artefak per proyek, timeline lokal, dan Approval Center lokal tersedia; belum ada eksekusi aksi |
 | 5 | Drive backup opsional, kemudian Sheets bila diperlukan | OAuth scope minimum; backup/restore lintas sesi diuji |
 | 6 | Provider tambahan/fallback opt-in | Provider dapat diganti; tidak ada paid fallback otomatis |
 | 7 | Education Studio bridge baca-saja, lalu Writing/Research | Integrasi melalui API resmi; store lama tidak ditulis; data siswa tidak dikirim |
@@ -25,8 +25,8 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 | Studio launcher | Implementasi awal di PR #12 | Tujuh studio tampil dari registry; pilihan disimpan di `kelasku-settings-v1`; pekerjaan baru merekam studio asal |
 | Project Hub | Implementasi awal di PR #12 | Proyek dapat ditautkan ke URL repository GitHub; URL divalidasi; pemilihan proyek aktif memakai satu transaksi IndexedDB; Kelasku belum mengakses repo |
 | Project Memory & Artifact Library | Implementasi awal di PR #12 | Catatan/keputusan/referensi dan ringkasan/tautan artefak tersimpan per projectId; filter mengikuti proyek aktif; belum ada attachment, pencarian semantik, atau retrieval AI |
-| IndexedDB & backup | Migrasi skema v2 di PR #12 | Store `memory` dan `artifacts` ditambahkan tanpa menghapus store lama; restore menerima backup v1 dan v2; migrasi browser nyata belum diuji |
-| Activity Timeline & record editing | Implementasi awal di PR #12 | Catatan/artefak dapat diubah; event baru ditautkan ke projectId dan timeline menampilkan 30 aktivitas terbaru; belum menjadi audit log tahan manipulasi |
+| IndexedDB & backup | Migrasi skema v3 di PR #12 | Store `memory`, `artifacts`, dan `approvals` ditambahkan tanpa menghapus store lama; restore menerima backup v1, v2, dan v3; migrasi browser nyata belum diuji |
+| Approval Center lokal | Implementasi awal di PR #12 | Permintaan aksi per proyek, uraian dampak, keputusan pemilik, state machine terminal; belum menjalankan aksi AI/GitHub/eksternal dan belum ada autentikasi pemilik |\n| Activity Timeline & record editing | Implementasi awal di PR #12 | Catatan/artefak dapat diubah; event baru ditautkan ke projectId dan timeline menampilkan 30 aktivitas terbaru; belum menjadi audit log tahan manipulasi |
 | Job Manager lokal | Implementasi awal di PR #12 | Pekerjaan dapat masuk antrean lokal, dibatalkan, dan dikembalikan ke antrean melalui state machine; belum ada runner/AI yang mengeksekusi antrean |
 | Provider/core contracts | Implementasi awal di PR #12 | Registry provider, validasi request, state transition, dan tes kontrak |
 | CI PR #12 | Lulus pada head `bce6976` | Kelasku foundation run `47811177677` dan RuangKelas quality run `47811177657` sukses; validasi sintaks, static shell/core contracts, dan wiring lulus |
