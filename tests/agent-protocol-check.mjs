@@ -1,0 +1,15 @@
+import assert from "node:assert/strict";
+import {makeAgentTaskEnvelope,validateAgentTaskEnvelope,toGitHubIssuePacket,parseGitHubAgentTaskBody,agentTaskIdempotencyKey} from "../kelasku/core/agent-protocol.js";
+const base={id:"task-test-0001",channel:"research",title:"Riset editor video",body:"Bandingkan opsi editor video lokal.",assigneeId:"agent.research",assigneeName:"Direktur Riset",createdAt:"2026-12-07T10:00:00.000Z",permissions:"deny_by_default",status:"waiting_for_runtime"};
+const task=makeAgentTaskEnvelope(base);
+assert.equal(validateAgentTaskEnvelope(task).ok,true);
+const packet=toGitHubIssuePacket(base);
+assert.ok(packet.title.includes("agent.research"));
+assert.equal(parseGitHubAgentTaskBody(packet.body).ok,true);
+assert.equal(agentTaskIdempotencyKey(task.id),agentTaskIdempotencyKey(task.id));
+assert.equal(validateAgentTaskEnvelope({...task,privacy:"public"}).error,"PRIVACY_CLASS_REQUIRED");
+assert.equal(validateAgentTaskEnvelope({...task,permissions:"owner"}).error,"INVALID_PERMISSION_PROFILE");
+assert.equal(validateAgentTaskEnvelope({...task,secret:"oops"}).error,"SECRET_FIELD_FORBIDDEN");
+assert.equal(parseGitHubAgentTaskBody("ordinary issue").error,"TASK_MARKER_MISSING");
+assert.equal(parseGitHubAgentTaskBody(packet.body.replace(/"assigneeId": "agent.research"/,'"assigneeId": "agent.admin"')).error,"INVALID_ASSIGNEE");
+console.log("Agent task protocol checks passed.");
