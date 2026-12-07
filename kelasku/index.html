@@ -39,6 +39,7 @@
           <form id="projectForm" class="project-form" hidden>
             <label for="projectTitle">Nama proyek</label><input id="projectTitle" maxlength="100" placeholder="Misalnya: Studio Literasi" required>
             <label for="projectGoal">Tujuan (opsional)</label><input id="projectGoal" maxlength="300" placeholder="Apa hasil yang ingin dicapai?">
+            <label for="projectRepository">Repository GitHub (opsional)</label><input id="projectRepository" type="url" inputmode="url" maxlength="300" placeholder="https://github.com/pemilik/repo"><p class="field-hint">Tautan repo saja. Kelasku belum mengakses atau mengubah repository.</p>
             <div class="form-actions"><button id="cancelProjectButton" class="button button-quiet" type="button">Batal</button><button class="button button-primary" type="submit">Buat proyek</button></div>
           </form>
           <div id="projectList" class="project-list"></div>
