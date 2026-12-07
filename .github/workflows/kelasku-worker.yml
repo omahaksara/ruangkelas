@@ -1,0 +1,19 @@
+name: Kelasku Worker checks
+on:
+  pull_request:
+    paths: ["worker/**","tests/kelasku-worker-check.mjs",".github/workflows/kelasku-worker.yml"]
+  push:
+    branches: [main]
+    paths: ["worker/**","tests/kelasku-worker-check.mjs",".github/workflows/kelasku-worker.yml"]
+permissions:
+  contents: read
+jobs:
+  worker-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node --check worker/src/index.js
+      - run: node tests/kelasku-worker-check.mjs
