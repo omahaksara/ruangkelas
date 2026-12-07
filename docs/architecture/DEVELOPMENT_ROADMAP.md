@@ -1,6 +1,6 @@
 # Development Roadmap
 
-**Status: Fase 1 shell terpasang di main · 7 Desember 2026**
+**Status: Fase 1 selesai secara struktur; Fase 2 scaffold Worker masuk main · 7 Desember 2026**
 
 Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasan, dan keputusan lanjut. Tidak ada fitur yang dianggap berjalan hanya karena file dibuat.
 
@@ -20,12 +20,14 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 
 | Bagian | Status | Bukti / batasan |
 |---|---|---|
-| Dokumen arsitektur (Fase 0) | Selesai sebagai dokumen | 9 dokumen ada di `docs/architecture/`; ini bukan audit runtime menyeluruh |
-| Shell Kelasku (Fase 1) | Terpasang di `main` | PR #7 digabung; file baru berada di `kelasku/`; aplikasi RuangKelas root tidak dipindah |
-| Pemeriksaan otomatis | Lulus pada commit shell | Workflow Kelasku foundation dan RuangKelas quality lulus |
-| GitHub Pages | Build/deployment workflow sukses | Run #159 sukses untuk commit `14765ef`; akses URL dari alat pemeriksa eksternal belum terkonfirmasi |
-| Browser dan perangkat | Belum diuji | Belum ada bukti smoke test HP/desktop, instalasi PWA, atau offline runtime |
-| Integrasi AI dan Worker | Belum dimulai | Tidak ada API key, request AI, login, atau biaya aktif |
+| Dokumen arsitektur (Fase 0) | Selesai sebagai dokumen | 9 dokumen ada di `docs/architecture/`; bukan audit runtime menyeluruh |
+| Shell Kelasku (Fase 1) | Terpasang di `main` | PR #7 dan #8 digabung; shell berada di `kelasku/`; aplikasi RuangKelas root tidak dipindah |
+| Pemeriksaan otomatis shell | Lulus | Workflow Kelasku foundation dan RuangKelas quality lulus pada commit shell dan perbaikan |
+| GitHub Pages | Build/deployment workflow sukses | Run #159 sukses untuk commit `14765ef`; deployment untuk commit terbaru perlu dicek lagi |
+| Browser dan perangkat | Belum diuji | Belum ada smoke test HP/desktop, instalasi PWA, persistensi runtime, atau offline runtime |
+| Worker Gemini (Fase 2) | Scaffold kode dan kontrak tes ada di `worker/` | PR #9 digabung; Worker belum dideploy, belum ada OAuth UI, belum ada secret, dan belum ada request Gemini |
+| Pemeriksaan Worker | Lulus di CI | Workflow `Kelasku Worker checks` dan pemeriksaan sintaks lulus pada PR #9 |
+| Autentikasi dan kuota runtime | Belum diuji | Verifikasi token baru diuji secara statis; belum ada pengujian Google OAuth/Cloudflare; quota endpoint bukan meter kuota aktual |
 
 ## Fase 0 — batas audit statis
 
@@ -35,10 +37,16 @@ Key localStorage lama yang harus dilindungi antara lain `ruangkelas-data-v1`, `r
 
 `window.RuangKelasData` adalah rencana jembatan baca-saja untuk fase integrasi berikutnya. Store lama dapat berisi identitas sekolah/guru dan data siswa lokal. Jangan menaruh data nyata dalam source, fixture, issue, atau prompt AI. Pengiriman data siswa ke layanan AI tetap nonaktif secara default.
 
-**Batas bukti:** audit kode dan pemeriksaan otomatis tidak membuktikan semua fitur berjalan di browser. URL Pages belum dapat diverifikasi secara independen di sesi pemeriksaan ini. Belum dilakukan browser smoke test, uji HP, simulasi restore dari data browser, secret scanning khusus Kelasku, atau tes Worker.
+## Fase 2 — batas scaffold Worker
 
-## Gerbang sebelum Fase 2
+Worker di `worker/src/index.js` menyediakan rancangan endpoint `/healthz`, `/v1/quota`, dan `/v1/llm`. Login memakai verifikasi Google ID token RS256 dan allowlist email pemilik. Gemini API key dibaca hanya dari Cloudflare Secret. CORS dibatasi ke origin GitHub Pages; body/prompt dibatasi; 429 tidak di-retry.
 
-Jangan menyalakan Worker atau mengirim request AI sebelum shell lolos uji browser dasar dan desain autentikasi pemilik ditinjau. Gemini free tier harus diperiksa berdasarkan dokumentasi resmi terbaru sebelum integrasi; kuota dapat berubah dan tidak boleh ada billing otomatis. GPT/Claude API tetap nonaktif sampai pemilik memilihnya secara eksplisit.
+**Ini belum merupakan layanan aktif.** Belum ada login UI, rate limit global, quota metering, audit log persisten, atau pengujian deployment. System instruction bukan DLP dan tidak bisa menjamin prompt bebas data pribadi. Worker Free memiliki batas CPU 10 ms per request; verifikasi RSA harus diuji pada runtime nyata. Jika melebihi batas, jangan aktifkan paket berbayar otomatis.
+
+Gemini API Free cocok hanya untuk uji tugas umum yang telah disamarkan. Jangan kirim data siswa, identitas, nilai, catatan konseling, atau dokumen sekolah pribadi. Kuota aktual dikelola provider; endpoint `/v1/quota` tidak mengukur angka penggunaan.
+
+## Gerbang sebelum aktivasi Worker
+
+Sebelum deploy: pemilik harus mengonfigurasi Google OAuth Web Client, Worker Cloudflare, allowlist email, model Gemini yang tersedia, dan `GEMINI_API_KEY` sebagai Secret. Tidak satu pun nilai rahasia boleh masuk repo atau frontend. Setelah deploy, uji token invalid, akun non-pemilik, origin asing, body berlebih, 429, dan satu prompt dummy. Jangan menghubungkan UI sebelum tes tersebut lulus.
 
 Perubahan root RuangKelas, migrasi data, sinkronisasi data siswa, aktivasi API berbayar, dan penggabungan repo memerlukan keputusan terpisah.
