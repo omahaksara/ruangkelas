@@ -5,6 +5,7 @@ const read = (path) => readFileSync(path, "utf8");
 const html = read("kelasku/index.html");
 const app = read("kelasku/app.js");
 const storage = read("kelasku/storage.js");
+const features = read("kelasku/core/features.js");
 const sw = read("kelasku/service-worker.js");
 const manifest = JSON.parse(read("kelasku/manifest.json"));
 
@@ -26,6 +27,10 @@ assert.equal(html.includes("\\n      <section"), false, "HTML must not contain e
 for (const id of ["teamHeading", "agentRoster", "teamAgentTotal", "teamJobTotal", "teamQueueTotal", "commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "approvalForm", "approvalList", "approvalProject", "approvalTotal", "emptyApprovals", "approvalType", "approvalTitle", "approvalDescription", "approvalImpact", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit", "aiSettingsForm", "aiEndpoint", "googleClientId", "googleSignInButton", "aiTestButton", "aiDisconnectButton", "runAIButton", "aiResult"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
+for (const id of ["featureHeading", "workMode", "featurePreset", "featureSearch", "featureFilter", "featureGroups", "featureEnabledCount"]) assert.ok(html.includes(`id="${id}"`), `Missing feature control UI: ${id}`);
+assert.ok(app.includes("./core/features.js") && app.includes("setFeatureEnabled") && app.includes("isFeatureEnabled"), "Feature switches must be wired to real feature gates.");
+assert.ok(features.includes("FEATURE_REGISTRY") && features.includes("applyFeaturePreset") && features.includes("readFeatureSettings"), "Feature registry must support persistence and presets.");
+assert.ok(videoJs.includes("isFeatureEnabled(\"video.editor\")") && videoJs.includes("isFeatureEnabled(\"video.autoTranscription\")") && videoJs.includes("isFeatureEnabled(\"video.exportWebM\")"), "Video feature switches must gate the actual editor, transcription, and export.");
 for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio", "renderProjectLibrary", "saveProjectRecord", "data-delete-memory", "data-delete-artifact", "data-edit-memory", "data-edit-artifact", "renderActivityTimeline", "renderApprovalCenter", "createApprovalRequest", "data-approval-action"]) {
   assert.ok(app.includes(feature), `Missing feature: ${feature}`);
 }
