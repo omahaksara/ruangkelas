@@ -16,7 +16,7 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 - PWA shell dan cache aset statis.
 - Tampilan responsif untuk HP dan desktop.
 
-- Kontrak AI Runtime lokal: template planner, provider adapter interface, batas jumlah langkah/panggilan, pembatalan, dan approval gate untuk tool. Hanya diuji dengan mock; belum memanggil provider sungguhan.\n\n- Panel koneksi AI: simpan URL Worker dan Google Client ID lokal, login Google Identity Services, uji gateway, dan kirim instruksi melalui AI Runtime. ID token hanya di memori tab; tidak masuk backup/localStorage. Fitur ini belum bisa dipakai sebelum Worker dideploy dan OAuth/Secret dikonfigurasi.
+- Kontrak AI Runtime lokal: template planner, provider adapter interface, batas jumlah langkah/panggilan, pembatalan, dan approval gate untuk tool. Hanya diuji dengan mock; belum memanggil provider sungguhan.\n\n- Panel koneksi AI: simpan URL Worker dan Google Client ID lokal, login Google Identity Services, uji gateway, dan kirim instruksi melalui AI Runtime. ID token hanya di memori tab; tidak masuk backup/localStorage. Job AI melewati status queued → planning → running → succeeded/failed dan hasil tersimpan di riwayat pekerjaan. Fitur ini belum bisa dipakai sebelum Worker dideploy dan OAuth/Secret dikonfigurasi.
 
 ## Yang belum tersedia
 
