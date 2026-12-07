@@ -30,12 +30,12 @@ Status: alur produksi dasar tersedia pada branch `feat/kelasku-platform-foundati
 | Ilustrasi SVG template | Tersedia offline, bukan AI image generation |
 | Asset Library image/audio/video | Tersedia lokal |
 | TTS ArboTTS | Handoff ke situs eksternal; WAV diimpor manual |
-| Musik + voice-over pada Video Studio | Satu track musik + satu track narasi; volume terpisah |
+| Musik + voice-over pada Video Studio | Dua track audio dari Asset Library atau unggahan lokal; volume terpisah dan sinkron ke video |
 | Subtitle SRT/VTT dan Whisper | Tersedia; Whisper mengunduh model pada pemakaian pertama |
 | Overlay dan timeline grafis/subtitle | Tersedia |
 | Ekspor video | WebM melalui MediaRecorder; proses berjalan real-time |
 | Ekspor MP4 | Belum tersedia |
-| Handoff aset otomatis antar-editor | Belum tersedia |
+| Handoff audio Creative → Video Studio | Langsung melalui IndexedDB proyek aktif; gambar/video belum menjadi layer timeline |
 | Agen produksi otonom di latar belakang | Belum tersedia |
 | Pengujian Android nyata | Belum dilakukan |
 
