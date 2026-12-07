@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   validate-agent-task:
-    if: contains(github.event.issue.body, '<!-- kelasku-agent-task:v1 -->')
+    if: github.event.repository.private == true && contains(github.event.issue.body, '<!-- kelasku-agent-task:v1 -->')
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:
