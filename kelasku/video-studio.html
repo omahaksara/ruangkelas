@@ -15,7 +15,7 @@
 <div class="stage-wrap"><canvas id="preview" width="1080" height="1920"></canvas><div id="emptyStage" class="empty-stage"><span>▶</span><b>Masukkan video untuk mulai</b><small>MP4, WebM, MOV jika didukung browser</small></div></div>
 <video id="sourceVideo" playsinline preload="metadata"></video>
 <div class="transport"><button id="playButton" class="primary" disabled>▶ Putar</button><span id="timeReadout">00:00 / 00:00</span><input id="scrubber" type="range" min="0" max="100" value="0" disabled><select id="aspect"><option value="9:16">9:16 · TikTok/Reels</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Feed</option></select></div>
-<div class="export-row"><button id="exportButton" class="primary" disabled>Ekspor video WebM</button><button id="projectExport" disabled>Cadangkan proyek</button><span id="exportStatus" role="status">Belum ada video</span></div>
+<div class="export-row"><button id="exportButton" class="primary" disabled>Ekspor video WebM</button><button id="projectExport" disabled>Cadangkan proyek</button><label class="project-import">Buka proyek<input id="projectImport" type="file" accept=".json,application/json"></label><span id="exportStatus" role="status">Belum ada video</span></div>
 </div>
 <aside class="tools">
 <section class="tool-card"><div class="card-head"><span class="number">01</span><div><small>AI TRANSCRIPTION</small><h3>Subtitle otomatis</h3></div></div>
@@ -35,7 +35,7 @@
 <label>Template<select id="captionStyle"><option value="bold">Bold Pop · kata tebal</option><option value="karaoke">Karaoke highlight</option><option value="box">Kotak kontras</option><option value="minimal">Minimal clean</option><option value="neon">Neon glow</option></select></label>
 <label>Ukuran teks<input id="captionSize" type="range" min="30" max="82" value="54"></label>
 <label>Posisi<select id="captionPosition"><option value="bottom">Bawah</option><option value="middle">Tengah</option><option value="top">Atas</option></select></label>
-<button id="exportSrt" class="wide" type="button">Ekspor subtitle SRT</button><div id="subtitleList" class="subtitle-list"><p class="muted">Impor SRT/VTT atau buat subtitle otomatis untuk mengisi daftar.</p></div>
+<button id="exportSrt" class="wide" type="button">Ekspor subtitle SRT</button><div id="subtitleList" class="subtitle-list"><p class="muted">Impor SRT/VTT atau buat subtitle otomatis untuk mengisi daftar.</p></div><p class="editor-note">Waktu dan teks setiap segmen dapat diedit. Simpan perubahan sebelum mengekspor SRT atau video.</p>
 </section>
 </aside>
 </section>
