@@ -11,7 +11,8 @@ Agent Commons is the internal group workspace for the owner and the specialist-a
 - Channels: lounge, directors, research, creative, engineering, operations, audit.
 - CEO messages stored in IndexedDB stores `agentMessages` and `agentTasks`.
 - Directing a message to a listed agent creates a task with `waiting_for_runtime`.
-- Conversation export and GitHub queue JSON export.
+- Conversation export and GitHub Issue packet JSON export using a validated task envelope.
+- GitHub Actions intake workflow validates a manually created task Issue in a private repository and posts an idempotently updated acknowledgement comment. It does not invoke an AI model.
 - Agent roster uses the existing registry and explicitly displays catalog-only agents.
 - Data is included in workspace backup and remains local to this browser profile.
 
@@ -50,8 +51,8 @@ GitHub Actions can host a lightweight event worker within free-tier limits, but 
 ## Phased implementation
 
 1. Local Agent Commons and IndexedDB queue — implemented.
-2. GitHub transport adapter with explicit connection and private-repo selection — not implemented.
-3. GitHub App / Actions event receiver and durable task dispatcher — not implemented.
+2. GitHub Issue packet protocol and private-repository task intake validation — implemented; automatic Issue creation and local synchronization are not implemented.
+3. GitHub App / Actions event receiver and durable task dispatcher — intake validation exists; durable dispatch and execution are not implemented.
 4. Provider adapter, budget/quota guard, and agent execution — not implemented.
 5. Agent replies, handoffs, audit log, and owner approval enforcement — not implemented.
 6. Device-independent synchronization and recovery tests — not implemented.
