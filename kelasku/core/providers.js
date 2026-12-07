@@ -13,7 +13,7 @@ export function assertProviderEnabled(providerId,enabledIds=[]){
   return provider;
 }
 export function chooseProvider(preferredId,enabledIds=[],allowPaid=false){
-  const candidates=PROVIDERS.filter(p=>enabledIds.includes(p.id)&&p.status==="enabled");
+  const candidates=PROVIDERS.filter(p=>enabledIds.includes(p.id));
   const chosen=candidates.find(p=>p.id===preferredId)||candidates[0]||null;
   if(chosen?.paidFallback&&!allowPaid) return null;
   return chosen;
