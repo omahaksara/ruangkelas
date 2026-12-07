@@ -15,10 +15,10 @@ assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
-for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject"]) {
+for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
-for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio", "renderProjectLibrary", "saveProjectRecord", "data-delete-memory", "data-delete-artifact"]) {
+for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio", "renderProjectLibrary", "saveProjectRecord", "data-delete-memory", "data-delete-artifact", "data-edit-memory", "data-edit-artifact", "renderActivityTimeline"]) {
   assert.ok(app.includes(feature), `Missing feature: ${feature}`);
 }
 assert.ok(app.includes("./core/studios.js"), "Workspace UI must consume the central studio registry.");
@@ -33,6 +33,11 @@ assert.ok(app.includes("ids.has(item.id)"), "Backup restore must reject duplicat
 assert.ok(app.includes("[1, 2].includes(data.schemaVersion)"), "Backup restore must remain compatible with v1 exports.");
 assert.ok(app.includes("normalized[name] = []"), "Legacy v1 backups must initialize new stores without losing old data.");
 assert.ok(app.includes("projectId === project?.id"), "Memory and artifacts must be filtered to the active project.");
+assert.ok(app.includes("state.activity = await getAll(\"activity\")"), "Timeline must load activity records from IndexedDB.");
+assert.ok(app.includes("item.projectId === project.id"), "Project timeline must filter events by active project.");
+assert.ok(app.includes("memory.updated") && app.includes("artifact.updated"), "Editing library records must create timeline events.");
+assert.ok(app.includes("await addActivity(\"project.selected\""), "Project switching must be recorded in the timeline.");
+assert.ok(storage.includes("projectId: typeof projectId === \"string\""), "Activity events must support explicit project association.");
 assert.ok(app.includes("schemaVersion: 2, exportedAt:"), "New backups must include the expanded v2 schema.");
 assert.ok(app.includes("window.setTimeout(() => URL.revokeObjectURL(url), 1500)"), "Downloads must not revoke their object URL immediately.");
 assert.ok(storage.includes('"kelasku-workspace"'));
