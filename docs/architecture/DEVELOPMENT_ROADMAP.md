@@ -8,7 +8,7 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 |---|---|---|
 | 0 | Audit statis repo, kontrak data, branch, 9 dokumen | Audit statis terdokumentasi; batas sistem jelas; tidak ada perubahan aplikasi lama |
 | 1 | Shell PWA statis, Command Center mock, settings, IndexedDB, export/restore | Struktur tersedia; browser mobile/desktop, persistensi reload, ekspor/pulihkan, dan offline runtime masih perlu diuji |
-| 1.5 | Studio registry, provider catalog, API request contract, job state machine | Core contracts dan studio launcher tersedia pada branch; CI dan browser runtime perlu diverifikasi |
+| 1.5 | Studio registry, provider catalog, API request contract, job state machine | Core contracts dan studio launcher tersedia pada branch; CI PR #12 lulus, browser runtime belum diuji |
 | 2 | Worker, login pemilik, Gemini adapter | Token diverifikasi; secret tidak di klien; batas input/rate diuji; satu request berhasil |
 | 3 | Planner/runner, 4 agen konfigurasi, job checkpoint, call budget | Job multi-step dapat pause/resume; schema validation dan batas panggilan diuji |
 | 4 | Project memory, Approval Center, Activity Log | Proyek bisa dilanjutkan; operasi sensitif tertahan sampai disetujui |
@@ -20,10 +20,11 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 ## Progres yang sudah memiliki bukti
 
 | Blueprint platform Kelasku | Ditambahkan pada branch pengembangan | Kontrak domain, API versioning, keamanan, data classification, approval, job lifecycle, provider adapters, dan urutan implementasi terdokumentasi; belum berarti semua runtime tersedia |
-| Core contracts dan studio launcher | Ditambahkan pada branch pengembangan | Registry studio/provider, validasi request, state transition, pemilihan konteks studio lokal, dan unit checks tersedia; belum diverifikasi runtime browser |
+| Core contracts dan studio launcher | Ditambahkan pada branch pengembangan | Registry studio/provider, validasi request, state transition, pemilihan konteks studio lokal, dan unit checks tersedia; CI PR #12 lulus, runtime browser belum diverifikasi |
 
 | Bagian | Status | Bukti / batasan |
-| Studio launcher | Implementasi awal pada branch PR #12 | Tujuh studio tampil dari registry; pemilihan studio disimpan di `kelasku-settings-v1`; belum menjalankan AI atau mengubah modul pendidikan lama |
+| Studio launcher | Implementasi awal pada branch PR #12 | Tujuh studio tampil dari registry; pemilihan studio disimpan di `kelasku-settings-v1`; pekerjaan baru merekam studio asal; belum menjalankan AI atau mengubah modul pendidikan lama |
+| CI PR #12 | Lulus | Kelasku foundation run #49 dan RuangKelas quality run #196 sukses pada head `2008315`; browser runtime belum diuji |
 |---|---|---|
 | Dokumen arsitektur (Fase 0) | Selesai sebagai dokumen | 9 dokumen ada di `docs/architecture/`; bukan audit runtime menyeluruh |
 | Shell Kelasku (Fase 1) | Terpasang di `main` | PR #7 dan #8 digabung; shell berada di `kelasku/`; aplikasi RuangKelas root tidak dipindah |
