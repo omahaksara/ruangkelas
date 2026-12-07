@@ -1,6 +1,6 @@
 # Kelasku — Feature Control Center
 
-Status: product architecture / implementation specification. This document does not claim the control center is implemented.
+Status: Phase 1 implementation in progress. The local registry, settings, presets, and selected runtime gates are now implemented; provider quota adapters, per-project overrides, and the remaining studio integrations are not.
 
 ## Product decision
 
@@ -173,3 +173,20 @@ Phase 4 — Project-level presets:
 8. Settings survive reload and can be exported/imported.
 9. UI is usable on narrow Android screens.
 10. All statuses and failure reasons are understandable in Indonesian.
+
+
+## Implementation update — 7 December 2026
+
+Implemented on the Kelasku foundation branch:
+- `kelasku/core/features.js`: declarative registry, local persistence, presets, and hard blocking for missing models/runtimes.
+- `kelasku/index.html` / `kelasku/app.js` / `kelasku/styles.css`: responsive Feature Control Center with Manual / Hybrid / Auto preference, search, filters, presets, and per-feature switches.
+- AI remote command and local task-template switches now gate their corresponding actions.
+- Video Studio, Whisper transcription, and WebM export switches are enforced inside the video page, including direct URL entry.
+- Service worker shell cache v10 includes the registry module.
+- Unsupported/unintegrated image, audio, PDF, and local-worker modules are shown as unavailable and cannot be enabled.
+
+Not yet implemented:
+- Auto mode does not yet run a complete multi-stage workflow; it is a saved operating preference with an explicit UI warning.
+- Provider quota is not queried. The UI reports quota as unknown and does not assume unlimited usage.
+- Per-project overrides, import/export of feature preferences, provider/model selection, and remaining studio gates are future phases.
+- The registry is a local client-side control, not a security boundary for a future server. The Worker must enforce provider permissions and budgets independently.
