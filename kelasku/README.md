@@ -1,15 +1,15 @@
 # Kelasku — Personal Workspace
 
-**Status: Sebagian · Fase 1 (shell lokal awal)**
+**Status: Fondasi lokal awal · PR #12 masih draft dan belum digabung**
 
 Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di root repository.
 
 ## Yang tersedia pada fase ini
 
 - Command Center lokal untuk menyimpan instruksi sebagai pekerjaan.
-- Pembuatan dan pemilihan proyek.
+- Pembuatan dan pemilihan proyek, termasuk tautan repository GitHub (tautan saja, belum ada akses API).\n- Project Memory: catatan, keputusan, dan referensi yang terikat pada proyek aktif.\n- Artifact Library: ringkasan teks, hasil kerja, dan tautan sumber per proyek.
 - Penyimpanan IndexedDB dengan database `kelasku-workspace`.
-- Ekspor dan pemulihan cadangan JSON dengan validasi dasar dan backup sebelum restore.
+- Ekspor dan pemulihan cadangan JSON skema v2 dengan validasi dan backup sebelum restore; file backup v1 tetap diterima.
 - PWA shell dan cache aset statis.
 - Tampilan responsif untuk HP dan desktop.
 
@@ -17,11 +17,11 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 
 - Belum ada panggilan Gemini/GPT/Claude.
 - Belum ada login, Worker, sinkronisasi Drive/Sheets, orkestrator AI, multi-agent, atau otomasi.
-- Pekerjaan yang disimpan belum dieksekusi oleh AI.
+- Pekerjaan yang disimpan belum dieksekusi oleh AI.\n- Memory/artefak belum mendukung unggah lampiran, sinkronisasi cloud, pencarian semantik, atau retrieval ke AI.
 
 ## Privasi dan isolasi
 
-Kelasku tidak membaca atau menulis key `ruangkelas-*`. Pengaturan kecil menggunakan `kelasku-settings-v1`; data proyek/pekerjaan/log menggunakan IndexedDB tersendiri. Service worker hanya untuk shell statis dan tidak menyimpan respons API atau data pribadi.
+Kelasku tidak membaca atau menulis key `ruangkelas-*`. Pengaturan kecil menggunakan `kelasku-settings-v1`; data proyek/pekerjaan/log/memory/artefak menggunakan IndexedDB `kelasku-workspace` versi 2. Catatan dan artefak ditampilkan berdasarkan proyek aktif; belum ada retrieval lintas proyek. Service worker hanya untuk shell statis dan tidak menyimpan respons API atau data pribadi.
 
 ## Menjalankan
 
@@ -29,8 +29,8 @@ Buka URL GitHub Pages pada path `/kelasku/`. Karena ES modules dan IndexedDB mem
 
 ## Backup
 
-Gunakan tombol **Ekspor cadangan** secara berkala. Pulihkan hanya file JSON yang berasal dari Kelasku dan pastikan isi preview konfirmasi benar. Backup berisi instruksi dan artefak workspace; simpan di tempat privat.
+Gunakan tombol **Ekspor cadangan** secara berkala. Pulihkan hanya file JSON yang berasal dari Kelasku dan pastikan isi preview konfirmasi benar. Backup berisi proyek, instruksi, aktivitas, memory, dan artefak workspace; simpan di tempat privat. Backup versi 1 yang lebih lama tetap dapat dipulihkan; dua store baru akan kosong jika tidak ada dalam file lama.
 
 ## Status pengujian
 
-Implementasi awal. Harus melewati pemeriksaan sintaks, smoke test browser, uji PWA/offline, uji ekspor/pulihkan, dan pemeriksaan regresi RuangKelas sebelum dinyatakan berjalan.
+CI sintaks, static shell/core contracts, dan wiring lulus pada commit `bbebf1e`. Browser HP/desktop, migrasi IndexedDB nyata, PWA/offline runtime, dan alur ekspor/pulihkan belum diuji manual. PR #12 masih draft; perubahan belum masuk `main`.
