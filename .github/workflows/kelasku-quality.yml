@@ -7,6 +7,7 @@ on:
       - "kelasku/**"
       - "tests/kelasku-static-check.mjs"
       - "tests/kelasku-core-check.mjs"
+      - "tests/agent-protocol-check.mjs"
       - ".github/workflows/kelasku-quality.yml"
   pull_request:
     branches: ["main"]
@@ -29,6 +30,7 @@ jobs:
           node --input-type=module --check < kelasku/app.js
           node --input-type=module --check < kelasku/storage.js
           node --input-type=module --check < kelasku/agent-commons.js
+          node --input-type=module --check < kelasku/core/agent-protocol.js
           node --input-type=module --check < kelasku/core/contracts.js
           node --input-type=module --check < kelasku/core/providers.js
           node --input-type=module --check < kelasku/core/studios.js
@@ -38,5 +40,7 @@ jobs:
         run: node -e "JSON.parse(require('node:fs').readFileSync('kelasku/manifest.json', 'utf8'))"
       - name: Check shell contracts
         run: node tests/kelasku-static-check.mjs
+      - name: Check agent task protocol
+        run: node --experimental-default-type=module tests/agent-protocol-check.mjs
       - name: Check core contracts
         run: node --experimental-default-type=module tests/kelasku-core-check.mjs
