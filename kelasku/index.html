@@ -28,12 +28,23 @@
         <form id="commandForm">
           <label class="sr-only" for="commandInput">Instruksi pekerjaan</label>
           <textarea id="commandInput" rows="3" maxlength="5000" placeholder="Contoh: Susun rencana konten literasi untuk satu minggu..." required></textarea>
-          <div class="command-footer"><span id="charCount">0 / 5000</span><button class="button button-primary" type="submit">Simpan pekerjaan <span aria-hidden="true">↗</span></button></div>
+          <div class="command-footer"><span id="charCount">0 / 5000</span><div class="command-actions"><button class="button button-outline" id="runAIButton" type="button" disabled>Kirim ke AI</button><button class="button button-primary" type="submit">Simpan lokal <span aria-hidden="true">↗</span></button></div></div>
         </form>
-        <p class="notice"><span aria-hidden="true">ⓘ</span> Mesin AI belum dihubungkan. Saat ini perintah disimpan sebagai pekerjaan lokal—belum dikirim ke layanan AI.</p>
+        <p class="notice"><span aria-hidden="true">ⓘ</span> Simpan lokal tidak mengirim data ke luar. Tombol Kirim ke AI hanya aktif setelah koneksi dan login pemilik berhasil.</p><div id="aiResult" class="ai-result" hidden aria-live="polite"></div>
       </section>
 
-      <section class="workspace-grid">
+<section class="panel ai-connection-panel">
+<div class="section-heading"><div><p class="eyebrow">AI CONNECTION</p><h2>Hubungkan mesin AI</h2></div><span class="phase-tag" id="aiConnectionStatus">BELUM TERHUBUNG</span></div>
+<p class="ai-connection-copy">Kelasku menggunakan Worker milikmu sebagai gerbang aman. URL Worker dan Google Client ID disimpan di perangkat ini; token login hanya berada di memori tab dan tidak masuk cadangan.</p>
+<form id="aiSettingsForm" class="ai-settings-form">
+<label for="aiEndpoint">Alamat Worker Cloudflare</label><input id="aiEndpoint" type="url" inputmode="url" placeholder="https://nama-worker.nama-akun.workers.dev" autocomplete="url" required>
+<label for="googleClientId">Google OAuth Web Client ID</label><input id="googleClientId" type="text" placeholder="....apps.googleusercontent.com" autocomplete="off" required>
+<div class="ai-settings-actions"><button class="button button-primary" type="submit">Simpan konfigurasi</button><button class="button button-quiet" id="aiDisconnectButton" type="button">Keluar</button></div>
+</form>
+<div class="ai-login-row"><div id="googleSignInButton"></div><button class="button button-outline" id="aiTestButton" type="button" disabled>Uji koneksi AI</button></div>
+<p id="aiConnectionMessage" class="microcopy" role="status">Belum ada Worker aktif. Konfigurasi dan deployment server diperlukan sebelum login dapat digunakan.</p>
+<p class="ai-data-warning">Peringatan privasi: gunakan hanya prompt umum yang tidak rahasia. Jangan kirim data siswa, nilai, identitas, catatan konseling, data klien, atau API key. Gemini API gratis dapat menggunakan input/output untuk peningkatan produk dan peninjauan manusia.</p>
+</section>\n      <section class="workspace-grid">
         <div class="panel projects-panel">
           <div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>Proyek</h2></div><button id="newProjectButton" class="button button-outline" type="button">＋ Proyek</button></div>
           <form id="projectForm" class="project-form" hidden>
