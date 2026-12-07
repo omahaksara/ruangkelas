@@ -30,6 +30,7 @@ jobs:
                 const task = JSON.parse(match[1]);
                 const channels = ["lounge","direksi","research","creative","engineering","operations","audit"];
                 const permissions = ["deny_by_default","read_only","draft_only","approval_required"];
+                const agents = ["agent.ceo","agent.education","agent.research","agent.editor","agent.engineering","agent.business","agent.librarian","agent.auditor"];
                 const statuses = ["waiting_for_runtime","queued","in_progress","blocked","needs_owner_approval","completed","failed"];
                 const secretKey = (value, depth = 0) => {
                   if (!value || typeof value !== "object" || depth > 8) return false;
