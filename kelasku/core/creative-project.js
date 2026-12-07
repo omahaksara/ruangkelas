@@ -11,6 +11,7 @@ export function createCreativeProject(input = {}) {
     updatedAt: now,
     brief: { idea: text(input.idea), audience: "", objective: "", platform: "TikTok / Reels / Shorts", durationSeconds: 45, aspectRatio: "9:16", tone: "Hangat dan bercerita", visualDirection: "", callToAction: "" },
     script: { hook: "", narration: "", closing: "", notes: "" },
+    audio: { soundNotes: "" },
     scenes: [],
     assets: [],
     approvals: [],
