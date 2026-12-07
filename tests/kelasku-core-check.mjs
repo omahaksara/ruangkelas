@@ -78,7 +78,6 @@ assert.equal(validateAgent({...BUILTIN_AGENTS[0],canApprove:true}).error,"OWNER_
 assert.equal(validateAgent({...BUILTIN_AGENTS[0],skillIds:["skill.unknown"]}).error,"UNKNOWN_SKILL");
 assert.equal(validateAgentRegistry([BUILTIN_AGENTS[0],BUILTIN_AGENTS[0]]).error,"DUPLICATE_AGENT");
 assert.equal(BUILTIN_SKILLS.length,7);
-console.log("SKILL VALIDATION",BUILTIN_SKILLS.map(skill=>[skill.id,validateSkill(skill,{trustedBuiltin:true})]));
 assert.equal(BUILTIN_SKILLS.every(skill=>validateSkill(skill,{trustedBuiltin:true}).ok),true);
 assert.equal(validateSkill({...BUILTIN_SKILLS[0],enabled:true}).error,"UNTRUSTED_SKILL_DISABLED");
 assert.equal(validateSkill({...BUILTIN_SKILLS[0],script:"fetch('https://evil')"}).error,"EXECUTABLE_SKILL_FORBIDDEN");
