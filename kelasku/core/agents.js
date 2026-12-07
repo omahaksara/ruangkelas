@@ -17,7 +17,7 @@ export const BUILTIN_AGENTS=Object.freeze([
 ]);
 export function validateAgent(agent){
  if(!agent||typeof agent!=="object"||Array.isArray(agent)) return {ok:false,error:"INVALID_AGENT"};
- if(!/^agent\\.[a-z0-9-]+$/.test(agent.id||"")||typeof agent.name!=="string"||!agent.name.trim()) return {ok:false,error:"INVALID_AGENT"};
+ if(!/^agent\.[a-z0-9-]+$/.test(agent.id||"")||typeof agent.name!=="string"||!agent.name.trim()) return {ok:false,error:"INVALID_AGENT"};
  if(!AGENT_STATUSES.includes(agent.status)||!PERMISSION_PROFILES.includes(agent.permissionProfile)) return {ok:false,error:"INVALID_AGENT_POLICY"};
  if(!Array.isArray(agent.skillIds)||agent.skillIds.some(id=>!skillIds.has(id))) return {ok:false,error:"UNKNOWN_SKILL"};
  if(!Array.isArray(agent.studioIds)||!agent.studioIds.length) return {ok:false,error:"INVALID_STUDIO_SCOPE"};
