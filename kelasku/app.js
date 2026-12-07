@@ -69,6 +69,7 @@ function render() {
     <article class="job-item">
       <div class="job-top"><strong>${escapeHTML(job.title)}</strong><span class="job-state">${escapeHTML(job.statusLabel)}</span></div>
       <p>${escapeHTML(job.instruction)}</p>
+      ${job.output ? `<details class="job-output"><summary>Lihat hasil AI</summary><p>${escapeHTML(job.output)}</p></details>` : ""}
       <div class="job-meta">${escapeHTML(job.projectTitle || "Tanpa proyek")} · ${escapeHTML(job.studioTitle || "Studio belum dipilih")} · ${safeDate(job.createdAt)}</div>
       ${actions ? `<div class="job-actions">${actions}</div>` : ""}
     </article>`;
