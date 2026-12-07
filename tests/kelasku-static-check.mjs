@@ -8,14 +8,14 @@ const storage = read("kelasku/storage.js");
 const sw = read("kelasku/service-worker.js");
 const manifest = JSON.parse(read("kelasku/manifest.json"));
 
-for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md"]) {
+for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md", "kelasku/core/orchestration.js"]) {
   assert.ok(existsSync(path), `Missing shell asset: ${path}`);
 }
 assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
-for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "approvalForm", "approvalList", "approvalProject", "approvalTotal", "emptyApprovals", "approvalType", "approvalTitle", "approvalDescription", "approvalImpact", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit", "aiSettingsForm", "aiEndpoint", "googleClientId", "googleSignInButton", "aiTestButton", "aiDisconnectButton", "runAIButton", "aiResult"]) {
+for (const id of ["teamHeading", "agentRoster", "teamAgentTotal", "teamJobTotal", "teamQueueTotal", "commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "approvalForm", "approvalList", "approvalProject", "approvalTotal", "emptyApprovals", "approvalType", "approvalTitle", "approvalDescription", "approvalImpact", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit", "aiSettingsForm", "aiEndpoint", "googleClientId", "googleSignInButton", "aiTestButton", "aiDisconnectButton", "runAIButton", "aiResult"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
 for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio", "renderProjectLibrary", "saveProjectRecord", "data-delete-memory", "data-delete-artifact", "data-edit-memory", "data-edit-artifact", "renderActivityTimeline", "renderApprovalCenter", "createApprovalRequest", "data-approval-action"]) {
@@ -24,6 +24,9 @@ for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateB
 assert.ok(app.includes("./core/studios.js"), "Workspace UI must consume the central studio registry.");
 assert.ok(app.includes("./core/projects.js"), "Project Hub must use the repository URL policy.");
 assert.ok(app.includes("setCurrentProject"), "Active project selection must use the atomic storage operation.");
+assert.ok(app.includes("./core/orchestration.js"), "Workspace must use local assignment and run orchestration.");
+assert.ok(app.includes("renderTeam"), "Workspace must render the AI organization.");
+assert.ok(app.includes("transitionRun"), "AI jobs must record run lifecycle.");
 assert.ok(app.includes("transitionJob"), "Job queue controls must use the validated lifecycle state machine.");
 assert.ok(app.includes("data-job-action"), "Job queue controls must be wired to the job list.");
 assert.ok(app.includes("project.repositoryUrl"), "Project cards must display the linked repository.");
