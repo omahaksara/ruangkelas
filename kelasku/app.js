@@ -385,6 +385,7 @@ async function createProject(title, goal, repositoryUrl) {
 }
 
 async function saveCommand(instruction) {
+  if (!isFeatureEnabled("ai.localTemplates")) throw new Error("Template kerja lokal dinonaktifkan di Pusat Kendali Fitur.");
   const now = new Date().toISOString();
   const project = state.projects.find(item => item.isCurrent === true);
   const activeStudio = getStudio(readSettings().activeStudio || "education");
