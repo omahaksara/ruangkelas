@@ -14,6 +14,7 @@ for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md
 assert.equal(manifest.start_url, "./");
 const videoHtml = read("kelasku/video-studio.html");
 const videoJs = read("kelasku/video-studio.js");
+const videoCss = read("kelasku/video-studio.css");
 assert.ok(videoHtml.includes('id="transcribeButton"') && videoHtml.includes('id="exportButton"'));
 assert.ok(videoJs.includes("automatic-speech-recognition") && videoJs.includes("onnx-community/whisper-tiny"));
 assert.ok(videoJs.includes("canvas.captureStream") && videoJs.includes("MediaRecorder"));
