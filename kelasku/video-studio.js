@@ -111,3 +111,76 @@ window.addEventListener("keydown",e=>{
  else if(key==="y"){e.preventDefault();redoEdit()}
 });
 historyRecord();
+
+
+// Phase 3: real time-based lanes for timed graphics and subtitle cues.
+const timeline={scale:48,selected:null,drag:null,duration:30,labelWidth:126,snap:.1};
+const timelineCanvas=$("#timelineCanvas"),timelineScroll=$("#timelineScroll");
+function timelineDuration(){return Math.max(5,Number.isFinite(video.duration)&&video.duration>0?video.duration:Math.max(30,...state.overlays.map(x=>x.start+x.duration),...state.cues.map(x=>x.end)))}
+function timelineX(seconds){return timeline.labelWidth+seconds*timeline.scale}
+function renderTimeline(){
+ if(!timelineCanvas)return;
+ timeline.duration=timelineDuration();
+ const width=Math.max(600,timeline.labelWidth+timeline.duration*timeline.scale+30);
+ timelineCanvas.style.width=width+"px";
+ const ruler=$("#timelineRuler");ruler.innerHTML='<span class="ruler-label">WAKTU</span>';
+ const step=timeline.scale>=72?1:timeline.scale>=36?2:5;
+ for(let sec=0;sec<=timeline.duration;sec+=step){const tick=document.createElement("span");tick.className="ruler-tick";tick.style.left=timelineX(sec)+"px";tick.textContent=fmt(sec);ruler.append(tick)}
+ const renderLane=(items,kind,laneId)=>{
+  const lane=$(laneId);lane.style.width=(width-timeline.labelWidth)+"px";
+  lane.innerHTML=items.map((item,index)=>{
+   const start=kind==="overlay"?Number(item.start):Number(item.start),end=kind==="overlay"?start+Number(item.duration):Number(item.end);
+   const selected=timeline.selected?.kind===kind&&timeline.selected.index===index;
+   const label=kind==="overlay"?(item.type+" · "+item.text):(item.text);
+   const left=Math.max(0,start*timeline.scale),clipWidth=Math.max(18,(end-start)*timeline.scale);
+   return '<button type="button" class="timeline-clip '+(kind==="overlay"?"graphic-clip":"caption-clip")+(selected?" is-selected":"")+'" data-timeline-kind="'+kind+'" data-timeline-index="'+index+'" style="left:'+left+'px;width:'+clipWidth+'px" title="'+escapeHtml(label)+'"><span>'+escapeHtml(label)+'</span><i class="clip-resize" aria-hidden="true"></i></button>'
+  }).join("");
+ };
+ renderLane(state.overlays,"overlay","#overlayLane");
+ renderLane(state.cues,"caption","#captionLane");
+ const playhead=$("#timelinePlayhead");playhead.style.left=timelineX(video.currentTime||0)+"px";
+ const selection=$("#timelineSelection");
+ if(timeline.selected){const item=(timeline.selected.kind==="overlay"?state.overlays:state.cues)[timeline.selected.index];if(item)selection.textContent=(timeline.selected.kind==="overlay"?"Grafis: ":"Subtitle: ")+String(item.text).slice(0,90)+" · "+fmt(item.start)+"–"+fmt(timeline.selected.kind==="overlay"?item.start+item.duration:item.end);else{timeline.selected=null;selection.textContent="Pilih blok untuk mengedit waktu."}}
+ else selection.textContent="Pilih blok untuk mengedit waktu.";
+}
+function seekFromTimeline(event){const rect=timelineCanvas.getBoundingClientRect();const seconds=Math.max(0,(event.clientX-rect.left-timeline.labelWidth)/timeline.scale);if(video.duration)video.currentTime=Math.min(video.duration,seconds);renderTimeline()}
+function selectTimelineClip(kind,index){timeline.selected={kind,index};const item=(kind==="overlay"?state.overlays:state.cues)[index];if(item&&video.duration)video.currentTime=Math.min(video.duration,Math.max(0,item.start));renderTimeline();drawFrame()}
+function snapTimeline(value){return Math.max(0,Math.round(value/timeline.snap)*timeline.snap)}
+timelineCanvas.addEventListener("pointerdown",event=>{
+ const clip=event.target.closest(".timeline-clip");
+ if(!clip){if(event.target.closest(".track-lane"))seekFromTimeline(event);return}
+ event.preventDefault();
+ const kind=clip.dataset.timelineKind,index=Number(clip.dataset.timelineIndex),items=kind==="overlay"?state.overlays:state.cues,item=items[index];
+ if(!item)return;
+ timeline.selected={kind,index};
+ timeline.drag={pointerId:event.pointerId,kind,index,startX:event.clientX,originalStart:item.start,originalEnd:kind==="overlay"?item.start+item.duration:item.end,resize:Boolean(event.target.closest(".clip-resize")),moved:false};
+ clip.setPointerCapture?.(event.pointerId);renderTimeline();
+});
+timelineCanvas.addEventListener("pointermove",event=>{
+ const drag=timeline.drag;if(!drag||drag.pointerId!==event.pointerId)return;
+ const delta=(event.clientX-drag.startX)/timeline.scale;if(Math.abs(delta)>.025)drag.moved=true;
+ const items=drag.kind==="overlay"?state.overlays:state.cues,item=items[drag.index];if(!item)return;
+ const minDuration=.2,max=video.duration||3600;
+ if(drag.resize){const end=Math.min(max,Math.max(drag.originalStart+minDuration,snapTimeline(drag.originalEnd+delta)));if(drag.kind==="overlay")item.duration=end-item.start;else item.end=end}
+ else{const duration=drag.originalEnd-drag.originalStart,start=Math.min(Math.max(0,snapTimeline(drag.originalStart+delta)),Math.max(0,max-duration));item.start=start;if(drag.kind==="overlay")item.duration=duration;else{const shift=start-drag.originalStart;item.end=start+duration;if(Array.isArray(item.words))item.words=item.words.map(word=>({...word,start:word.start+shift,end:word.end+shift}))}}
+ renderTimeline();drawFrame();
+});
+function finishTimelineDrag(event){if(!timeline.drag||timeline.drag.pointerId!==event.pointerId)return;const moved=timeline.drag.moved;timeline.drag=null;if(moved){historyRecord();setStatus("Waktu klip diperbarui.");}renderTimeline()}
+timelineCanvas.addEventListener("pointerup",finishTimelineDrag);
+timelineCanvas.addEventListener("pointercancel",finishTimelineDrag);
+timelineCanvas.addEventListener("click",event=>{const clip=event.target.closest(".timeline-clip");if(clip){selectTimelineClip(clip.dataset.timelineKind,Number(clip.dataset.timelineIndex));return}});
+$("#timelineZoom").addEventListener("input",event=>{timeline.scale=Number(event.target.value);renderTimeline()});
+$("#timelineFit").addEventListener("click",()=>{const available=Math.max(20,timelineScroll.clientWidth-timeline.labelWidth-40);timeline.scale=Math.max(20,Math.min(120,available/timeline.duration));$("#timelineZoom").value=String(Math.round(timeline.scale/4)*4);renderTimeline()});
+video.addEventListener("timeupdate",()=>{const head=$("#timelinePlayhead");if(head)head.style.left=timelineX(video.currentTime||0)+"px"});
+window.addEventListener("keydown",event=>{
+ if(!timeline.selected||event.altKey||event.ctrlKey||event.metaKey||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||""))return;
+ if(event.key!=="ArrowLeft"&&event.key!=="ArrowRight")return;
+ const items=timeline.selected.kind==="overlay"?state.overlays:state.cues,item=items[timeline.selected.index];if(!item)return;
+ event.preventDefault();const delta=(event.key==="ArrowLeft"?-1:1)*(event.shiftKey?1:.1),max=video.duration||3600,duration=timeline.selected.kind==="overlay"?item.duration:item.end-item.start;
+ const next=Math.min(Math.max(0,snapTimeline(item.start+delta)),Math.max(0,max-duration)),shift=next-item.start;item.start=next;
+ if(timeline.selected.kind==="overlay")item.duration=duration;else{item.end=next+duration;if(Array.isArray(item.words))item.words=item.words.map(word=>({...word,start:word.start+shift,end:word.end+shift}))}
+ historyRecord();renderTimeline();drawFrame();
+});
+const updateListsWithTimeline=updateLists;
+updateLists=function(){updateListsWithTimeline();renderTimeline()};
+renderTimeline();
