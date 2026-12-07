@@ -1,10 +1,11 @@
 import { getAll, putRecord, deleteRecord, addActivity, replaceAll, setCurrentProject, STORE_NAMES } from "./storage.js";
 import { normalizeRepositoryUrl } from "./core/projects.js";
 import { transitionJob } from "./core/contracts.js";
+import { transitionApproval, validateApprovalRequest } from "./core/approvals.js";
 import { STUDIOS, getStudio } from "./core/studios.js";
 
 const $ = (selector) => document.querySelector(selector);
-const state = { projects: [], jobs: [], memory: [], artifacts: [], deferredInstall: null };
+const state = { projects: [], jobs: [], memory: [], artifacts: [], approvals: [], activity: [], deferredInstall: null };
 const settingsKey = "kelasku-settings-v1";
 let toastTimer;
 
@@ -30,6 +31,7 @@ async function refresh() {
   state.jobs = await getAll("jobs");
   state.memory = await getAll("memory");
   state.artifacts = await getAll("artifacts");
+  state.approvals = await getAll("approvals");
   state.activity = await getAll("activity");
   render();
 }
@@ -72,6 +74,7 @@ function render() {
   $("#emptyJobs").hidden = jobs.length > 0;
   renderStudios();
   renderProjectLibrary();
+  renderApprovalCenter();
   renderActivityTimeline();
 }
 
@@ -84,9 +87,9 @@ function renderProjectLibrary() {
   const memories = state.memory.filter(item => item.projectId === project?.id).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
   const artifacts = state.artifacts.filter(item => item.projectId === project?.id).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
   $("#memoryList").innerHTML = memories.map(item => `
-    <article class="library-item"><div class="library-item-top"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.kindLabel)}</span></div><p>${escapeHTML(item.content)}</p><small>${safeDate(item.updatedAt)}</small><button type="button" data-delete-memory="${escapeHTML(item.id)}">Hapus catatan</button></article>`).join("");
+    <article class="library-item"><div class="library-item-top"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.kindLabel)}</span></div><p>${escapeHTML(item.content)}</p><small>${safeDate(item.updatedAt)}</small><button type="button" data-edit-memory="${escapeHTML(item.id)}">Ubah</button><button type="button" data-delete-memory="${escapeHTML(item.id)}">Hapus catatan</button></article>`).join("");
   $("#artifactList").innerHTML = artifacts.map(item => `
-    <article class="library-item"><div class="library-item-top"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.typeLabel)}</span></div><p>${escapeHTML(item.content)}</p>${item.sourceUrl ? `<a href="${escapeHTML(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Buka sumber ↗</a>` : ""}<small>${safeDate(item.updatedAt)}</small><button type="button" data-delete-artifact="${escapeHTML(item.id)}">Hapus artefak</button></article>`).join("");
+    <article class="library-item"><div class="library-item-top"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.typeLabel)}</span></div><p>${escapeHTML(item.content)}</p>${item.sourceUrl ? `<a href="${escapeHTML(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Buka sumber ↗</a>` : ""}<small>${safeDate(item.updatedAt)}</small><button type="button" data-edit-artifact="${escapeHTML(item.id)}">Ubah</button><button type="button" data-delete-artifact="${escapeHTML(item.id)}">Hapus artefak</button></article>`).join("");
   $("#emptyMemory").hidden = memories.length > 0;
   $("#emptyArtifacts").hidden = artifacts.length > 0;
 }
@@ -110,6 +113,38 @@ async function saveProjectRecord(storeName, title, content, kind, sourceUrl = nu
   notify(existing ? "Perubahan disimpan." : storeName === "memory" ? "Ingatan proyek disimpan." : "Artefak proyek disimpan.");
 }
 
+function renderApprovalCenter() {
+  const project = state.projects.find(item => item.isCurrent === true);
+  const form = $("#approvalForm");
+  form.querySelectorAll("input,textarea,select,button[type=submit]").forEach(node => { node.disabled = !project; });
+  $("#approvalProject").textContent = project ? "Proyek: " + project.title : "Pilih proyek aktif terlebih dahulu";
+  const records = state.approvals.filter(item => item.projectId === project?.id).sort((a,b) => b.createdAt.localeCompare(a.createdAt));
+  const labels = { pending:"MENUNGGU KEPUTUSAN", approved:"DISETUJUI", rejected:"DITOLAK", cancelled:"DIBATALKAN" };
+  $("#approvalList").innerHTML = records.map(item => `
+    <article class="approval-item">
+      <div class="approval-top"><strong>${escapeHTML(item.title)}</strong><span class="approval-state">${labels[item.status] || escapeHTML(item.status)}</span></div>
+      <p>${escapeHTML(item.description)}</p><div class="approval-impact"><b>Dampak:</b> ${escapeHTML(item.impact)}</div>
+      <small>${escapeHTML(item.actionTypeLabel)} · ${safeDate(item.createdAt)}</small>
+      ${item.status === "pending" ? `<div class="approval-actions"><button type="button" data-approval-action="approve" data-approval-id="${escapeHTML(item.id)}">Setujui</button><button type="button" data-approval-action="reject" data-approval-id="${escapeHTML(item.id)}">Tolak</button><button type="button" data-approval-action="cancel" data-approval-id="${escapeHTML(item.id)}">Batalkan</button></div>` : `<small>Keputusan: ${escapeHTML(item.decidedBy || "owner")} · ${safeDate(item.decidedAt || item.updatedAt)}</small>`}
+    </article>`).join("");
+  $("#emptyApprovals").hidden = records.length > 0;
+  $("#approvalTotal").textContent = String(records.filter(item => item.status === "pending").length);
+}
+
+async function createApprovalRequest(input) {
+  const project = state.projects.find(item => item.isCurrent === true);
+  const request = { ...input, projectId: project?.id || null };
+  const validation = validateApprovalRequest(request);
+  if (!validation.ok) throw new Error("Lengkapi jenis aksi, judul, uraian, dampak, dan proyek aktif.");
+  const now = new Date().toISOString();
+  const typeLabels = { repository_change:"Perubahan repository", file_create:"Pembuatan file", file_update:"Perubahan file", file_delete:"Penghapusan file", external_access:"Akses layanan eksternal", cross_project:"Aksi lintas proyek", other:"Aksi lain" };
+  const record = { id: crypto.randomUUID(), schemaVersion:1, ...request, actionTypeLabel:typeLabels[request.actionType], status:"pending", requestedBy:"owner/manual", createdAt:now, updatedAt:now, decidedAt:null, decidedBy:null };
+  await putRecord("approvals", record);
+  await addActivity("approval.requested", record.title, project.id);
+  await refresh();
+  notify("Permintaan persetujuan dicatat. Belum ada aksi yang dijalankan.");
+}
+
 function renderActivityTimeline() {
   const project = state.projects.find(item => item.isCurrent === true);
   $("#activityProject").textContent = project ? "Riwayat: " + project.title : "Riwayat workspace";
@@ -119,7 +154,7 @@ function renderActivityTimeline() {
     "job.status_changed": "Status pekerjaan berubah", "memory.saved": "Ingatan ditambahkan",
     "memory.updated": "Ingatan diperbarui", "memory.deleted": "Ingatan dihapus",
     "artifact.saved": "Artefak ditambahkan", "artifact.updated": "Artefak diperbarui",
-    "artifact.deleted": "Artefak dihapus", "backup.exported": "Cadangan diekspor",
+    "artifact.deleted": "Artefak dihapus", "approval.requested":"Permintaan persetujuan dibuat", "approval.approved":"Permintaan disetujui", "approval.rejected":"Permintaan ditolak", "approval.cancelled":"Permintaan dibatalkan", "backup.exported": "Cadangan diekspor",
     "backup.restored": "Cadangan dipulihkan"
   };
   const entries = state.activity
@@ -184,7 +219,7 @@ async function saveCommand(instruction) {
 }
 
 function validateBackup(data) {
-  if (!data || data.app !== "kelasku" || ![1, 2].includes(data.schemaVersion) || !data.data || typeof data.data !== "object") {
+  if (!data || data.app !== "kelasku" || ![1, 2, 3].includes(data.schemaVersion) || !data.data || typeof data.data !== "object") {
     throw new Error("File bukan cadangan Kelasku yang dikenali.");
   }
   for (const name of ["projects", "jobs", "activity"]) {
@@ -192,7 +227,7 @@ function validateBackup(data) {
   }
   const normalized = { ...data.data };
   for (const name of STORE_NAMES) {
-    if (normalized[name] === undefined && ["memory", "artifacts"].includes(name)) normalized[name] = [];
+    if (normalized[name] === undefined && ["memory", "artifacts", "approvals"].includes(name)) normalized[name] = [];
     if (!Array.isArray(normalized[name])) throw new Error("Struktur cadangan tidak lengkap: " + name);
     if (normalized[name].length > 10000) throw new Error("Jumlah data terlalu besar pada " + name);
     const ids = new Set();
@@ -220,7 +255,7 @@ function downloadBlob(blob, filename) {
 }
 
 async function exportBackup() {
-  const payload = { app: "kelasku", schemaVersion: 2, exportedAt: new Date().toISOString(), data: {} };
+  const payload = { app: "kelasku", schemaVersion: 3, exportedAt: new Date().toISOString(), data: {} };
   for (const name of STORE_NAMES) payload.data[name] = await getAll(name);
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   downloadBlob(blob, `kelasku-backup-${new Date().toISOString().slice(0,10)}.json`);
@@ -250,6 +285,29 @@ Ekspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) retur
   notify("Cadangan dipulihkan. Data RuangKelas lama tidak disentuh.");
 }
 
+
+$("#approvalForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const input = { actionType: $("#approvalType").value, title: $("#approvalTitle").value.trim(), description: $("#approvalDescription").value.trim(), impact: $("#approvalImpact").value.trim() };
+  try { await createApprovalRequest(input); $("#approvalForm").reset(); } catch (error) { notify(error.message); }
+});
+$("#approvalList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-approval-action]");
+  if (!button) return;
+  const item = state.approvals.find(entry => entry.id === button.dataset.approvalId);
+  if (!item || item.status !== "pending") return;
+  const action = button.dataset.approvalAction;
+  const next = action === "approve" ? "approved" : action === "reject" ? "rejected" : "cancelled";
+  const promptText = action === "approve" ? "Setujui permintaan ini? Persetujuan hanya dicatat; aksi tidak dijalankan." : action === "reject" ? "Tolak permintaan ini?" : "Batalkan permintaan ini?";
+  if (!confirm(promptText)) return;
+  try {
+    const updated = transitionApproval(item, next);
+    await putRecord("approvals", updated);
+    await addActivity("approval." + next, item.title, item.projectId);
+    await refresh();
+    notify("Keputusan " + (next === "approved" ? "disetujui" : next === "rejected" ? "ditolak" : "dibatalkan") + " dan dicatat. Tidak ada aksi eksternal dijalankan.");
+  } catch (error) { notify(error.message); }
+});
 
 $("#memoryForm").addEventListener("submit", async event => {
   event.preventDefault();
