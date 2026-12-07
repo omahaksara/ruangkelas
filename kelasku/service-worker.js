@@ -1,4 +1,4 @@
-const CACHE_NAME = "kelasku-shell-v8";
+const CACHE_NAME = "kelasku-shell-v9";
 const SHELL_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./storage.js", "./core/studios.js", "./core/projects.js", "./core/contracts.js", "./core/approvals.js", "./core/ai-runtime.js", "./core/ai-client.js", "./core/agents.js", "./core/skills.js", "./core/orchestration.js", "./video-studio.html", "./video-studio.css", "./video-studio.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
