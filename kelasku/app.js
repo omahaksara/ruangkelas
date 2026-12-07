@@ -87,7 +87,7 @@ function render() {
 }
 
 function renderTeam() {
-  const queued = state.jobs.filter(job => ["queued","planning","running","reviewing"].includes(job.run?.status || job.status)).length;
+  const queued = state.jobs.filter(job => ["queued","planning","running","reviewing"].includes(job.status)).length;
   $("#teamJobTotal").textContent = String(state.jobs.length); $("#teamQueueTotal").textContent = String(queued);
   $("#teamAgentTotal").textContent = String(BUILTIN_AGENTS.length); $("#teamDivisionTotal").textContent = "7";
   const labels = {"agent.education":"PENDIDIKAN","agent.research":"RISET","agent.editor":"EDITORIAL","agent.engineering":"TEKNOLOGI","agent.business":"OPERASIONAL","agent.librarian":"ARSIP","agent.auditor":"AUDIT"};
@@ -275,7 +275,7 @@ async function runInstructionWithAI(instruction) {
   const planning = transitionJob(queued, "planning");
   const running = transitionJob(planning, "running");
   running.assignment = job.assignment || assignWork(job);
-  running.run = transitionRun(transitionRun(job.run || createWorkRun(job, now), "planning"), "running");
+  running.run = transitionRun(transitionRun(transitionRun(job.run || createWorkRun(job, now), "queued"), "planning"), "running");
   running.run = setRunStep(running.run, running.run.steps[0].id, "succeeded");
   running.run = setRunStep(running.run, running.run.steps[1].id, "running");
   running.statusLabel = "SEDANG DIKERJAKAN AI";
@@ -513,8 +513,8 @@ $("#jobList").addEventListener("click", async event => {
   const labels = { queued: "DALAM ANTREAN · AI BELUM AKTIF", cancelled: "DIBATALKAN" };
   try {
     const updated = { ...transitionJob(job, nextStatus), statusLabel: labels[nextStatus] };
-    if (updated.run && nextStatus === "cancelled" && updated.run.status === "queued") updated.run = transitionRun(updated.run, "cancelled");
-    if (updated.run && nextStatus === "queued" && updated.run.status === "failed") updated.run = transitionRun(updated.run, "queued");
+    if (updated.run && nextStatus === "cancelled" && ["draft","queued"].includes(updated.run.status)) updated.run = transitionRun(updated.run, "cancelled");
+    if (updated.run && nextStatus === "queued" && ["draft","failed"].includes(updated.run.status)) updated.run = transitionRun(updated.run, "queued");
     await putRecord("jobs", updated);
     await addActivity("job.status_changed", `${job.title}: ${nextStatus}`, job.projectId || null);
     await refresh();
