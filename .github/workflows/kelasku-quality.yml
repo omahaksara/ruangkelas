@@ -6,6 +6,7 @@ on:
     paths:
       - "kelasku/**"
       - "tests/kelasku-static-check.mjs"
+      - "tests/kelasku-core-check.mjs"
       - ".github/workflows/kelasku-quality.yml"
   pull_request:
     branches: ["main"]
