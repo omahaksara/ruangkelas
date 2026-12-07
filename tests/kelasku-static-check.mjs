@@ -15,6 +15,7 @@ assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
+assert.equal(html.includes("\\n      <section"), false, "HTML must not contain escaped newline text.");
 for (const id of ["teamHeading", "agentRoster", "teamAgentTotal", "teamJobTotal", "teamQueueTotal", "commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "approvalForm", "approvalList", "approvalProject", "approvalTotal", "emptyApprovals", "approvalType", "approvalTitle", "approvalDescription", "approvalImpact", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit", "aiSettingsForm", "aiEndpoint", "googleClientId", "googleSignInButton", "aiTestButton", "aiDisconnectButton", "runAIButton", "aiResult"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
