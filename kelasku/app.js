@@ -156,10 +156,17 @@ async function saveCommand(instruction) {
 }
 
 function validateBackup(data) {
-  if (!data || data.app !== "kelasku" || ![1,2].includes(data.schemaVersion) || !data.data) throw new Error("File bukan cadangan Kelasku yang dikenali.");
-  for (const name of STORE_NAMES) {
+  if (!data || data.app !== "kelasku" || ![1, 2].includes(data.schemaVersion) || !data.data || typeof data.data !== "object") {
+    throw new Error("File bukan cadangan Kelasku yang dikenali.");
+  }
+  for (const name of ["projects", "jobs", "activity"]) {
     if (!Array.isArray(data.data[name])) throw new Error("Struktur cadangan tidak lengkap: " + name);
-    if (data.data[name].length > 10000) throw new Error("Jumlah data terlalu besar pada " + name);
+  }
+  const normalized = { ...data.data };
+  for (const name of STORE_NAMES) {
+    if (normalized[name] === undefined && ["memory", "artifacts"].includes(name)) normalized[name] = [];
+    if (!Array.isArray(normalized[name])) throw new Error("Struktur cadangan tidak lengkap: " + name);
+    if (normalized[name].length > 10000) throw new Error("Jumlah data terlalu besar pada " + name);
     const ids = new Set();
     for (const item of normalized[name]) {
       if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim() || ids.has(item.id)) {
@@ -168,7 +175,7 @@ function validateBackup(data) {
       ids.add(item.id);
     }
   }
-  return data.data;
+  return normalized;
 }
 
 function downloadBlob(blob, filename) {
