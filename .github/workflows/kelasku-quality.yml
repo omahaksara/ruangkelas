@@ -31,6 +31,7 @@ jobs:
           node --input-type=module --check < kelasku/core/contracts.js
           node --input-type=module --check < kelasku/core/providers.js
           node --input-type=module --check < kelasku/core/studios.js
+          node --input-type=module --check < kelasku/core/projects.js
           node --check kelasku/service-worker.js
       - name: Check manifest JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('kelasku/manifest.json', 'utf8'))"
