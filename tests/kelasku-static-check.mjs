@@ -81,3 +81,9 @@ assert.ok(videoJs.includes("renderEditableCues") && videoJs.includes("data-save-
 assert.ok(videoJs.includes("languageName=lang"), "Whisper must receive normalized language names.");
 assert.ok(videoJs.includes("cue.words") && videoJs.includes('style==="karaoke"'), "Karaoke captions must use word timestamps when available.");
 assert.ok(videoJs.includes("projectImport") && videoJs.includes("data.version!==1"), "Project restore must validate the project schema.");
+
+assert.ok(videoHtml.includes('id="undoEdit"') && videoHtml.includes('id="redoEdit"'), "Video Studio must expose undo and redo controls.");
+assert.ok(videoJs.includes("function undoEdit()") && videoJs.includes("function redoEdit()"), "Video Studio must provide undo and redo operations.");
+assert.ok(videoJs.includes("history.limit") && videoJs.includes("structuredClone(state.cues)"), "Edit history must be bounded and snapshot project metadata.");
+assert.ok(videoJs.includes("Array.isArray(x.words)?") && videoJs.includes("Number(w.start)"), "Project restore must preserve validated word timestamps.");
+assert.ok(videoJs.includes("window.addEventListener(\"keydown\""), "Undo and redo keyboard shortcuts must be wired.");
