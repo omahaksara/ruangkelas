@@ -24,7 +24,7 @@ export const FEATURE_REGISTRY = [
   { id:"voice.larasLocal", group:"voice", title:"Laras TTS lokal", description:"Memerlukan worker lokal dan model suara.", enabled:false, availability:"not-installed", mode:"local-worker", privacy:"local" },
   { id:"voice.manualImport", group:"voice", title:"Impor audio / narasi", description:"Belum ada panel impor audio terpisah.", enabled:false, availability:"not-installed", mode:"manual", privacy:"local" },
   { id:"audio.mixer", group:"voice", title:"Audio Mixer", description:"Studio mixer belum terintegrasi.", enabled:false, availability:"not-installed", mode:"browser-local", privacy:"local" },
-  { id:"image.uploadAssets", group:"image", title:"Impor gambar sendiri", description:"Panel aset gambar belum terintegrasi.", enabled:false, availability:"not-installed", mode:"manual", privacy:"local" },
+  { id:"image.uploadAssets", group:"image", title:"Perpustakaan aset media", description:"Impor dan simpan gambar, audio, serta video di IndexedDB lokal.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
   { id:"image.svgIllustrations", group:"image", title:"Ilustrasi SVG bawaan", description:"Generator ilustrasi SVG belum terintegrasi.", enabled:false, availability:"not-installed", mode:"browser-local", privacy:"local" },
   { id:"image.localGeneration", group:"image", title:"Generasi gambar lokal", description:"Model generatif belum dipasang.", enabled:false, availability:"model-missing", mode:"browser-local", privacy:"local" },
   { id:"documents.pdfTools", group:"documents", title:"Peralatan PDF", description:"Modul PDF belum terhubung ke pusat kendali.", enabled:false, availability:"not-installed", mode:"browser-local", privacy:"local" },
