@@ -34,9 +34,9 @@ export const FEATURE_REGISTRY = [
 ];
 
 const PRESETS = {
-  minimal: ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","voice.manualImport","image.uploadAssets"],
+  minimal: ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","audio.mixer","voice.manualImport","image.uploadAssets"],
   "local-only": ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","audio.mixer","voice.manualImport","image.uploadAssets","image.svgIllustrations"],
-  balanced: ["ai.localTemplates","video.editor","video.exportWebM","voice.manualImport","image.uploadAssets","image.svgIllustrations","video.autoTranscription"],
+  balanced: ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","audio.mixer","voice.manualImport","image.uploadAssets","image.svgIllustrations","video.autoTranscription"],
   full: FEATURE_REGISTRY.map(item => item.id)
 };
 
