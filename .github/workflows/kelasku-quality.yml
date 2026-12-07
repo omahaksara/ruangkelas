@@ -13,6 +13,7 @@ on:
     paths:
       - "kelasku/**"
       - "tests/kelasku-static-check.mjs"
+      - "tests/kelasku-core-check.mjs"
       - ".github/workflows/kelasku-quality.yml"
 
 jobs:
@@ -35,3 +36,5 @@ jobs:
         run: node -e "JSON.parse(require('node:fs').readFileSync('kelasku/manifest.json', 'utf8'))"
       - name: Check shell contracts
         run: node tests/kelasku-static-check.mjs
+      - name: Check core contracts
+        run: node --experimental-default-type=module tests/kelasku-core-check.mjs
