@@ -194,7 +194,7 @@ function renderStudios() {
     <article class="studio-card ${studio.id === activeId ? "is-active" : ""}">
       <div class="studio-card-top"><span class="studio-icon" aria-hidden="true">${studio.id === "education" ? "▤" : studio.id === "writing" ? "✎" : studio.id === "research" ? "⌕" : studio.id === "development" ? "⌘" : studio.id === "content" ? "▶" : studio.id === "business" ? "◇" : "▦"}</span><span class="studio-status">${escapeHTML(studio.status.toUpperCase())}</span></div>
       <strong>${escapeHTML(studio.title)}</strong><p>${escapeHTML(studio.description)}</p>
-      <button type="button" data-studio="${escapeHTML(studio.id)}">${studio.id === activeId ? "Konteks aktif" : "Gunakan studio"}</button>
+      ${studio.id === "video" ? `<a class="studio-action" href="./video-studio.html">Buka Video Studio ↗</a>` : `<button type="button" data-studio="${escapeHTML(studio.id)}">${studio.id === activeId ? "Konteks aktif" : "Gunakan studio"}</button>`}
     </article>`).join("");
   $("#studioNotice").textContent = `Konteks aktif: ${STUDIOS.find(item => item.id === activeId)?.title || "Belum dipilih"}. Pemilihan ini hanya mengatur konteks workspace lokal; belum memanggil AI.`;
 }
