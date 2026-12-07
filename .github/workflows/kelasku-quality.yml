@@ -1,0 +1,33 @@
+name: Kelasku foundation checks
+
+on:
+  push:
+    branches: ["feat/**", "fix/**", "main"]
+    paths:
+      - "kelasku/**"
+      - "tests/kelasku-static-check.mjs"
+      - ".github/workflows/kelasku-quality.yml"
+  pull_request:
+    branches: ["main"]
+    paths:
+      - "kelasku/**"
+      - "tests/kelasku-static-check.mjs"
+      - ".github/workflows/kelasku-quality.yml"
+
+jobs:
+  foundation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check ES module syntax
+        run: |
+          node --input-type=module --check < kelasku/app.js
+          node --input-type=module --check < kelasku/storage.js
+          node --check kelasku/service-worker.js
+      - name: Check manifest JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('kelasku/manifest.json', 'utf8'))"
+      - name: Check shell contracts
+        run: node tests/kelasku-static-check.mjs

@@ -1,0 +1,213 @@
+import { getAll, putRecord, addActivity, replaceAll, STORE_NAMES } from "./storage.js";
+
+const $ = (selector) => document.querySelector(selector);
+const state = { projects: [], jobs: [], deferredInstall: null };
+const settingsKey = "kelasku-settings-v1";
+let toastTimer;
+
+function notify(message) {
+  const node = $("#toast");
+  node.textContent = message;
+  node.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.classList.remove("show"), 2600);
+}
+
+function safeDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "Waktu tidak diketahui" : new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+}
+
+async function refresh() {
+  state.projects = await getAll("projects");
+  state.jobs = await getAll("jobs");
+  render();
+}
+
+function render() {
+  const projects = [...state.projects].sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
+  $("#projectList").innerHTML = projects.map(project => `
+    <article class="project-card">
+      <div><strong>${escapeHTML(project.title)}</strong><small>${escapeHTML(project.goal || "Belum ada keterangan")} · Diperbarui ${safeDate(project.updatedAt)}</small></div>
+      <button type="button" data-project="${escapeHTML(project.id)}" aria-label="Pilih proyek ${escapeHTML(project.title)}">Pilih ↗</button>
+    </article>`).join("");
+  $("#emptyProjects").hidden = projects.length > 0;
+  $("#projectTotal").textContent = String(projects.length);
+  $("#jobTotal").textContent = String(state.jobs.length);
+
+  const jobs = [...state.jobs].sort((a,b) => b.createdAt.localeCompare(a.createdAt)).slice(0,8);
+  $("#jobList").innerHTML = jobs.map(job => `
+    <article class="job-item">
+      <div class="job-top"><strong>${escapeHTML(job.title)}</strong><span class="job-state">${escapeHTML(job.statusLabel)}</span></div>
+      <p>${escapeHTML(job.instruction)}</p>
+      <div class="job-meta">${escapeHTML(job.projectTitle || "Tanpa proyek")} · ${safeDate(job.createdAt)}</div>
+    </article>`).join("");
+  $("#emptyJobs").hidden = jobs.length > 0;
+}
+
+async function createProject(title, goal) {
+  const now = new Date().toISOString();
+  const project = { id: crypto.randomUUID(), schemaVersion: 1, title, goal, status: "active", createdAt: now, updatedAt: now };
+  for (const existing of state.projects) {
+    if (existing.isCurrent) await putRecord("projects", { ...existing, isCurrent: false });
+  }
+  await putRecord("projects", { ...project, isCurrent: true });
+  await addActivity("project.created", title);
+  await refresh();
+  return project;
+}
+
+async function saveCommand(instruction) {
+  const now = new Date().toISOString();
+  const project = state.projects.find(item => item.isCurrent === true);
+  const job = {
+    id: crypto.randomUUID(),
+    schemaVersion: 1,
+    title: instruction.trim().split(/\s+/).slice(0,8).join(" ").slice(0,72),
+    instruction: instruction.trim(),
+    projectId: project?.id || null,
+    projectTitle: project?.title || "Tanpa proyek",
+    status: "draft",
+    statusLabel: "TERSIMPAN · AI BELUM AKTIF",
+    createdAt: now,
+    updatedAt: now
+  };
+  await putRecord("jobs", job);
+  await addActivity("job.saved", job.id);
+  await refresh();
+  $("#commandInput").value = "";
+  $("#charCount").textContent = "0 / 5000";
+  notify("Pekerjaan tersimpan di perangkat ini.");
+}
+
+function validateBackup(data) {
+  if (!data || data.app !== "kelasku" || data.schemaVersion !== 1 || !data.data) throw new Error("File bukan cadangan Kelasku yang dikenali.");
+  for (const name of STORE_NAMES) {
+    if (!Array.isArray(data.data[name])) throw new Error("Struktur cadangan tidak lengkap: " + name);
+    if (data.data[name].some(item => !item || typeof item.id !== "string")) throw new Error("Ada data yang tidak valid pada " + name);
+  }
+  return data.data;
+}
+
+async function exportBackup() {
+  const payload = { app: "kelasku", schemaVersion: 1, exportedAt: new Date().toISOString(), data: {} };
+  for (const name of STORE_NAMES) payload.data[name] = await getAll(name);
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `kelasku-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+  $("#backupStatus").textContent = "Cadangan diekspor " + safeDate(new Date().toISOString());
+  await addActivity("backup.exported");
+}
+
+async function importBackup(file) {
+  if (file.size > 15 * 1024 * 1024) throw new Error("Ukuran cadangan melebihi 15 MB.");
+  const payload = JSON.parse(await file.text());
+  const data = validateBackup(payload);
+  const counts = STORE_NAMES.map(name => `${data[name].length} ${name}`).join(", ");
+  if (!confirm(`Pulihkan cadangan ini? Data Kelasku yang sekarang akan diganti.\n\nIsi cadangan: ${counts}\n\nEkspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) return;
+  const current = {};
+  for (const name of STORE_NAMES) current[name] = await getAll(name);
+  const safety = { app: "kelasku", schemaVersion: 1, exportedAt: new Date().toISOString(), data: current };
+  const safetyBlob = new Blob([JSON.stringify(safety, null, 2)], { type: "application/json" });
+  const safetyUrl = URL.createObjectURL(safetyBlob);
+  const a = document.createElement("a");
+  a.href = safetyUrl;
+  a.download = `kelasku-before-restore-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(safetyUrl);
+  await replaceAll(data);
+  await addActivity("backup.restored");
+  await refresh();
+  notify("Cadangan dipulihkan. Data RuangKelas lama tidak disentuh.");
+}
+
+$("#commandForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const instruction = $("#commandInput").value.trim();
+  if (!instruction) return;
+  try { await saveCommand(instruction); } catch (error) { notify(error.message); }
+});
+$("#commandInput").addEventListener("input", event => { $("#charCount").textContent = `${event.target.value.length} / 5000`; });
+$("#newProjectButton").addEventListener("click", () => { $("#projectForm").hidden = false; $("#projectTitle").focus(); });
+$("#cancelProjectButton").addEventListener("click", () => { $("#projectForm").reset(); $("#projectForm").hidden = true; });
+$("#projectForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const title = $("#projectTitle").value.trim();
+  if (!title) return;
+  try {
+    await createProject(title, $("#projectGoal").value.trim());
+    $("#projectForm").reset();
+    $("#projectForm").hidden = true;
+    notify("Proyek dibuat.");
+  } catch (error) { notify(error.message); }
+});
+$("#projectList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-project]");
+  if (!button) return;
+  const project = state.projects.find(item => item.id === button.dataset.project);
+  if (!project) return;
+  try {
+    for (const existing of state.projects) {
+      if (existing.id !== project.id && existing.isCurrent) await putRecord("projects", { ...existing, isCurrent: false });
+    }
+    await putRecord("projects", { ...project, isCurrent: true, updatedAt: new Date().toISOString() });
+    notify("Proyek aktif: " + project.title);
+    await refresh();
+  } catch (error) { notify(error.message); }
+});
+$("#exportButton").addEventListener("click", () => exportBackup().catch(error => notify(error.message)));
+$("#importButton").addEventListener("click", () => $("#importFile").click());
+$("#importFile").addEventListener("change", async event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  try { await importBackup(file); } catch (error) { notify("Gagal memulihkan: " + error.message); }
+  event.target.value = "";
+});
+
+function updateConnection() {
+  const online = navigator.onLine;
+  $("#connectionState").classList.toggle("offline", !online);
+  $("#connectionState").innerHTML = `<i></i> ${online ? "ONLINE · DATA LOKAL" : "OFFLINE · DATA LOKAL"}`;
+}
+window.addEventListener("online", updateConnection);
+window.addEventListener("offline", updateConnection);
+updateConnection();
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  state.deferredInstall = event;
+  $("#installButton").hidden = false;
+});
+$("#installButton").addEventListener("click", async () => {
+  if (!state.deferredInstall) return;
+  state.deferredInstall.prompt();
+  await state.deferredInstall.userChoice;
+  state.deferredInstall = null;
+  $("#installButton").hidden = true;
+});
+
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(error => console.warn("Service worker tidak aktif:", error)));
+}
+
+try {
+  await refresh();
+  const settings = JSON.parse(localStorage.getItem(settingsKey) || "{}");
+  if (!settings.firstVisitNoted) {
+    await addActivity("workspace.initialized");
+    localStorage.setItem(settingsKey, JSON.stringify({ ...settings, firstVisitNoted: true }));
+  }
+} catch (error) {
+  console.error(error);
+  notify("Penyimpanan tidak tersedia: " + error.message);
+}

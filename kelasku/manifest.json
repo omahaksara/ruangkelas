@@ -1,0 +1,15 @@
+{
+  "id": "./",
+  "name": "Kelasku — Personal Workspace",
+  "short_name": "Kelasku",
+  "description": "Ruang kerja pribadi untuk mengelola proyek dan pekerjaan.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101a17",
+  "theme_color": "#15231f",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
