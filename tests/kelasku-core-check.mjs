@@ -4,7 +4,8 @@ import {PROVIDERS,chooseProvider,assertProviderEnabled} from "../kelasku/core/pr
 import {STUDIOS,getStudio} from "../kelasku/core/studios.js";
 import {normalizeRepositoryUrl} from "../kelasku/core/projects.js";
 import {APPROVAL_STATES,canTransitionApproval,transitionApproval,validateApprovalRequest} from "../kelasku/core/approvals.js";
-import {RUNTIME_LIMITS,inferTask,createTaskPlan,validateTaskPlan,runTaskPlan} from "../kelasku/core/ai-runtime.js";\nimport {validateWorkerEndpoint} from "../kelasku/core/ai-client.js";
+import {RUNTIME_LIMITS,inferTask,createTaskPlan,validateTaskPlan,runTaskPlan} from "../kelasku/core/ai-runtime.js";
+import {validateWorkerEndpoint} from "../kelasku/core/ai-client.js";
 assert.equal(JOB_STATES.includes("paused"),true);
 assert.equal(canTransition("draft","queued"),true);
 assert.equal(canTransition("succeeded","running"),false);
@@ -62,4 +63,7 @@ await assert.rejects(()=>runTaskPlan(toolPlan,{enabledProviders:[],adapters:{},t
 const toolResult=await runTaskPlan(toolPlan,{enabledProviders:[],adapters:{},approvedApprovalIds:["approval-1"],tools:{"github.write":async()=> "preview-only"}});
 assert.equal(toolResult.outputs[0].output,"preview-only");
 assert.equal(validateTaskPlan({...toolPlan,steps:[{...toolPlan.steps[0],requiresApproval:false}]}).error,"APPROVAL_REQUIRED");
-assert.equal(validateWorkerEndpoint("https://kelasku.example.workers.dev"),"https://kelasku.example.workers.dev");\nassert.throws(()=>validateWorkerEndpoint("http://kelasku.example.workers.dev"));\nassert.throws(()=>validateWorkerEndpoint("https://kelasku.example.workers.dev/path"));\nconsole.log("AI runtime contracts passed.");
+assert.equal(validateWorkerEndpoint("https://kelasku.example.workers.dev"),"https://kelasku.example.workers.dev");
+assert.throws(()=>validateWorkerEndpoint("http://kelasku.example.workers.dev"));
+assert.throws(()=>validateWorkerEndpoint("https://kelasku.example.workers.dev/path"));
+console.log("AI runtime contracts passed.");
