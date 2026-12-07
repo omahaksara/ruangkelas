@@ -54,7 +54,9 @@ assert.ok(sw.includes("./core/projects.js"), "Service worker must cache Project 
 assert.ok(sw.includes("./core/approvals.js"), "Service worker must cache Approval Center contracts.");
 assert.ok(sw.includes("./core/ai-runtime.js"), "Service worker must cache the bounded AI runtime.");
 assert.ok(sw.includes("./core/ai-client.js"), "Service worker must cache the AI client module.");
-assert.ok(app.includes('transitionJob(queued, "planning")'), "AI jobs must follow the validated planning state.");\nassert.ok(app.includes("job.output ?"), "Completed AI output must remain visible from job history.");\nassert.ok(app.includes("runInstructionWithAI") && app.includes("callAI"), "Command Center must wire authenticated AI execution.");
+assert.ok(app.includes('transitionJob(queued, "planning")'), "AI jobs must follow the validated planning state.");
+assert.ok(app.includes("job.output ?"), "Completed AI output must remain visible from job history.");
+assert.ok(app.includes("runInstructionWithAI") && app.includes("callAI"), "Command Center must wire authenticated AI execution.");
 assert.ok(app.includes("clearGoogleCredential"), "AI logout must clear the in-memory credential.");
 assert.ok(!app.includes("localStorage.setItem(settingsKey, JSON.stringify({ ...settings, accessToken"), "ID tokens must never be persisted in localStorage.");
 assert.ok(sw.includes("./core/contracts.js"), "Service worker must cache shared contracts for offline launch.");
