@@ -52,7 +52,10 @@ function render() {
 async function createProject(title, goal) {
   const now = new Date().toISOString();
   const project = { id: crypto.randomUUID(), schemaVersion: 1, title, goal, status: "active", createdAt: now, updatedAt: now };
-  await putRecord("projects", project);
+  for (const existing of state.projects) {
+    if (existing.isCurrent) await putRecord("projects", { ...existing, isCurrent: false });
+  }
+  await putRecord("projects", { ...project, isCurrent: true });
   await addActivity("project.created", title);
   await refresh();
   return project;
