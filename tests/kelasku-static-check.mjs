@@ -9,7 +9,7 @@ const features = read("kelasku/core/features.js");
 const sw = read("kelasku/service-worker.js");
 const manifest = JSON.parse(read("kelasku/manifest.json"));
 
-for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md", "kelasku/core/orchestration.js", "kelasku/video-studio.html", "kelasku/video-studio.css", "kelasku/video-studio.js"]) {
+for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md", "kelasku/core/orchestration.js", "kelasku/core/features.js", "kelasku/video-studio.html", "kelasku/video-studio.css", "kelasku/video-studio.js"]) {
   assert.ok(existsSync(path), `Missing shell asset: ${path}`);
 }
 assert.equal(manifest.start_url, "./");
