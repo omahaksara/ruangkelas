@@ -269,6 +269,8 @@ async function runInstructionWithAI(instruction) {
     studioTitle: studio?.title || "Belum dipilih", status: "draft",
     statusLabel: "MENUNGGU AI", createdAt: now, updatedAt: now, history: []
   };
+  job.assignment = assignWork(job);
+  job.run = createWorkRun(job, now);
   const queued = transitionJob(job, "queued");
   const planning = transitionJob(queued, "planning");
   const running = transitionJob(planning, "running");
@@ -511,6 +513,8 @@ $("#jobList").addEventListener("click", async event => {
   const labels = { queued: "DALAM ANTREAN · AI BELUM AKTIF", cancelled: "DIBATALKAN" };
   try {
     const updated = { ...transitionJob(job, nextStatus), statusLabel: labels[nextStatus] };
+    if (updated.run && nextStatus === "cancelled" && updated.run.status === "queued") updated.run = transitionRun(updated.run, "cancelled");
+    if (updated.run && nextStatus === "queued" && updated.run.status === "failed") updated.run = transitionRun(updated.run, "queued");
     await putRecord("jobs", updated);
     await addActivity("job.status_changed", `${job.title}: ${nextStatus}`, job.projectId || null);
     await refresh();
