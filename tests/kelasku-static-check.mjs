@@ -30,7 +30,7 @@ assert.ok(app.includes("project.repositoryUrl"), "Project cards must display the
 assert.ok(app.includes("activeStudio"), "Selected studio must persist as workspace context.");
 assert.ok(app.includes("studioId: activeStudio?.id"), "New jobs must retain their originating studio context.");
 assert.ok(app.includes("ids.has(item.id)"), "Backup restore must reject duplicate record IDs.");
-assert.ok(app.includes("[1,2].includes(data.schemaVersion)"), "Backup restore must remain compatible with v1 exports.");
+assert.ok(app.includes("[1, 2].includes(data.schemaVersion)"), "Backup restore must remain compatible with v1 exports.");
 assert.ok(app.includes("normalized[name] = []"), "Legacy v1 backups must initialize new stores without losing old data.");
 assert.ok(app.includes("projectId === project?.id"), "Memory and artifacts must be filtered to the active project.");
 assert.ok(app.includes("schemaVersion: 2, exportedAt:"), "New backups must include the expanded v2 schema.");
