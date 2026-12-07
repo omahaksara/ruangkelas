@@ -88,23 +88,36 @@ function validateBackup(data) {
   if (!data || data.app !== "kelasku" || data.schemaVersion !== 1 || !data.data) throw new Error("File bukan cadangan Kelasku yang dikenali.");
   for (const name of STORE_NAMES) {
     if (!Array.isArray(data.data[name])) throw new Error("Struktur cadangan tidak lengkap: " + name);
-    if (data.data[name].some(item => !item || typeof item.id !== "string")) throw new Error("Ada data yang tidak valid pada " + name);
+    if (data.data[name].length > 10000) throw new Error("Jumlah data terlalu besar pada " + name);
+    const ids = new Set();
+    for (const item of data.data[name]) {
+      if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim() || ids.has(item.id)) {
+        throw new Error("Ada data atau ID ganda yang tidak valid pada " + name);
+      }
+      ids.add(item.id);
+    }
   }
   return data.data;
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.hidden = true;
+  document.body.append(link);
+  link.click();
+  link.remove();
+  // Jangan cabut URL pada frame yang sama; browser mobile perlu waktu memulai unduhan.
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 async function exportBackup() {
   const payload = { app: "kelasku", schemaVersion: 1, exportedAt: new Date().toISOString(), data: {} };
   for (const name of STORE_NAMES) payload.data[name] = await getAll(name);
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `kelasku-backup-${new Date().toISOString().slice(0,10)}.json`;
-  document.body.append(link);
-  link.click();
-  link.remove();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, `kelasku-backup-${new Date().toISOString().slice(0,10)}.json`);
   $("#backupStatus").textContent = "Cadangan diekspor " + safeDate(new Date().toISOString());
   await addActivity("backup.exported");
 }
@@ -119,12 +132,7 @@ async function importBackup(file) {
   for (const name of STORE_NAMES) current[name] = await getAll(name);
   const safety = { app: "kelasku", schemaVersion: 1, exportedAt: new Date().toISOString(), data: current };
   const safetyBlob = new Blob([JSON.stringify(safety, null, 2)], { type: "application/json" });
-  const safetyUrl = URL.createObjectURL(safetyBlob);
-  const a = document.createElement("a");
-  a.href = safetyUrl;
-  a.download = `kelasku-before-restore-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  URL.revokeObjectURL(safetyUrl);
+  downloadBlob(safetyBlob, `kelasku-before-restore-${new Date().toISOString().slice(0,10)}.json`);
   await replaceAll(data);
   await addActivity("backup.restored");
   await refresh();
