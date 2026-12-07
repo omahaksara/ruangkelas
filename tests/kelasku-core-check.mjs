@@ -8,6 +8,7 @@ import {RUNTIME_LIMITS,inferTask,createTaskPlan,validateTaskPlan,runTaskPlan} fr
 import {validateWorkerEndpoint} from "../kelasku/core/ai-client.js";
 import {BUILTIN_SKILLS,validateSkill,getAllowedSkillTools} from "../kelasku/core/skills.js";
 import {BUILTIN_AGENTS,OWNER_AUTHORITY,validateAgent,validateAgentRegistry} from "../kelasku/core/agents.js";
+import {assignWork,createWorkRun,transitionRun,setRunStep,validateWorkRun} from "../kelasku/core/orchestration.js";
 assert.equal(JOB_STATES.includes("paused"),true);
 assert.equal(canTransition("draft","queued"),true);
 assert.equal(canTransition("succeeded","running"),false);
@@ -85,3 +86,18 @@ assert.equal(validateSkill({...BUILTIN_SKILLS[0],allowedTools:["github.write"]})
 assert.equal(validateSkill({...BUILTIN_SKILLS[0],maxSteps:999}).error,"LIMIT_EXCEEDED");
 assert.equal(getAllowedSkillTools().includes("github.write"),false);
 console.log("Agent organization and skill contracts passed.");
+
+const demoJob={id:"job-demo",studioId:"content",projectId:"project-demo"};
+const assignment=assignWork(demoJob);
+assert.equal(assignment.agentId,"agent.editor");
+assert.equal(assignment.reviewerId,"agent.auditor");
+const workRun=createWorkRun(demoJob,"2026-12-07T00:00:00.000Z");
+assert.equal(validateWorkRun(workRun).ok,true);
+assert.equal(workRun.steps.length,3);
+const planningRun=transitionRun(workRun,"planning","2026-12-07T00:00:01.000Z");
+const runningRun=transitionRun(planningRun,"running","2026-12-07T00:00:02.000Z");
+const completedStep=setRunStep(runningRun,runningRun.steps[0].id,"succeeded");
+assert.equal(completedStep.steps[0].status,"succeeded");
+assert.throws(()=>transitionRun(workRun,"succeeded"));
+assert.equal(validateWorkRun({...workRun,steps:[...workRun.steps,{...workRun.steps[0]}]}).ok,false);
+console.log("Assignment and run orchestration contracts passed.");
