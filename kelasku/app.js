@@ -30,6 +30,7 @@ async function refresh() {
   state.jobs = await getAll("jobs");
   state.memory = await getAll("memory");
   state.artifacts = await getAll("artifacts");
+  state.activity = await getAll("activity");
   render();
 }
 
@@ -71,6 +72,7 @@ function render() {
   $("#emptyJobs").hidden = jobs.length > 0;
   renderStudios();
   renderProjectLibrary();
+  renderActivityTimeline();
 }
 
 function renderProjectLibrary() {
@@ -89,19 +91,44 @@ function renderProjectLibrary() {
   $("#emptyArtifacts").hidden = artifacts.length > 0;
 }
 
-async function saveProjectRecord(storeName, title, content, kind, sourceUrl = null) {
+async function saveProjectRecord(storeName, title, content, kind, sourceUrl = null, existingId = null) {
   const project = state.projects.find(item => item.isCurrent === true);
   if (!project) throw new Error("Pilih proyek aktif sebelum menyimpan catatan atau artefak.");
+  const existing = existingId ? state[storeName].find(item => item.id === existingId && item.projectId === project.id) : null;
+  if (existingId && !existing) throw new Error("Catatan tidak ditemukan pada proyek aktif.");
   const now = new Date().toISOString();
   const record = {
-    id: crypto.randomUUID(), schemaVersion: 1, projectId: project.id,
-    projectTitle: project.title, title, content, createdAt: now, updatedAt: now,
+    ...(existing || {}), id: existing?.id || crypto.randomUUID(), schemaVersion: 1,
+    projectId: project.id, projectTitle: project.title, title, content,
+    createdAt: existing?.createdAt || now, updatedAt: now,
     ...(storeName === "memory" ? { kind, kindLabel: kind === "decision" ? "KEPUTUSAN" : kind === "reference" ? "REFERENSI" : "CATATAN" } : { type: kind, typeLabel: kind === "document" ? "DOKUMEN" : kind === "link" ? "TAUTAN" : "HASIL KERJA", sourceUrl })
   };
   await putRecord(storeName, record);
-  await addActivity(storeName === "memory" ? "memory.saved" : "artifact.saved", project.id + ":" + record.id);
+  const action = storeName === "memory" ? (existing ? "memory.updated" : "memory.saved") : (existing ? "artifact.updated" : "artifact.saved");
+  await addActivity(action, record.title, project.id);
   await refresh();
-  notify(storeName === "memory" ? "Ingatan proyek disimpan." : "Artefak proyek disimpan.");
+  notify(existing ? "Perubahan disimpan." : storeName === "memory" ? "Ingatan proyek disimpan." : "Artefak proyek disimpan.");
+}
+
+function renderActivityTimeline() {
+  const project = state.projects.find(item => item.isCurrent === true);
+  $("#activityProject").textContent = project ? "Riwayat: " + project.title : "Riwayat workspace";
+  const labels = {
+    "workspace.initialized": "Workspace dibuat", "project.created": "Proyek dibuat",
+    "project.selected": "Proyek diaktifkan", "job.saved": "Pekerjaan disimpan",
+    "job.status_changed": "Status pekerjaan berubah", "memory.saved": "Ingatan ditambahkan",
+    "memory.updated": "Ingatan diperbarui", "memory.deleted": "Ingatan dihapus",
+    "artifact.saved": "Artefak ditambahkan", "artifact.updated": "Artefak diperbarui",
+    "artifact.deleted": "Artefak dihapus", "backup.exported": "Cadangan diekspor",
+    "backup.restored": "Cadangan dipulihkan"
+  };
+  const entries = state.activity
+    .filter(item => !project || !item.projectId || item.projectId === project.id)
+    .sort((a,b) => b.createdAt.localeCompare(a.createdAt)).slice(0,30);
+  $("#activityTimeline").innerHTML = entries.map(item => `
+    <article class="timeline-item"><span class="timeline-dot" aria-hidden="true"></span><div class="timeline-content"><strong>${escapeHTML(labels[item.action] || item.action || "Aktivitas")}</strong><p>${escapeHTML(item.detail || "Aktivitas workspace")}</p><small>${safeDate(item.createdAt)}</small></div></article>`).join("");
+  $("#emptyTimeline").hidden = entries.length > 0;
+  $("#timelineTotal").textContent = String(entries.length);
 }
 
 function readSettings() {
@@ -125,7 +152,7 @@ async function createProject(title, goal, repositoryUrl) {
   const project = { id: crypto.randomUUID(), schemaVersion: 1, title, goal, repositoryUrl, status: "active", createdAt: now, updatedAt: now, isCurrent: false };
   await putRecord("projects", project);
   await setCurrentProject(project.id);
-  await addActivity("project.created", title);
+  await addActivity("project.created", title, project.id);
   await refresh();
   return project;
 }
@@ -149,7 +176,7 @@ async function saveCommand(instruction) {
     updatedAt: now
   };
   await putRecord("jobs", job);
-  await addActivity("job.saved", job.id);
+  await addActivity("job.saved", job.id, project?.id || null);
   await refresh();
   $("#commandInput").value = "";
   $("#charCount").textContent = "0 / 5000";
@@ -225,32 +252,51 @@ Ekspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) retur
 
 $("#memoryForm").addEventListener("submit", async event => {
   event.preventDefault();
-  const title = $("#memoryTitle").value.trim(), content = $("#memoryContent").value.trim();
+  const title = $("#memoryTitle").value.trim(), content = $("#memoryContent").value.trim(), editId = $("#memoryEditId").value || null;
   if (!title || !content) return;
-  try { await saveProjectRecord("memory", title, content, $("#memoryKind").value); $("#memoryForm").reset(); }
+  try { await saveProjectRecord("memory", title, content, $("#memoryKind").value, null, editId); $("#memoryForm").reset(); $("#memoryEditId").value = ""; $("#memorySubmit").textContent = "Simpan ingatan"; }
   catch (error) { notify(error.message); }
 });
 $("#artifactForm").addEventListener("submit", async event => {
   event.preventDefault();
-  const title = $("#artifactTitle").value.trim(), content = $("#artifactContent").value.trim();
+  const title = $("#artifactTitle").value.trim(), content = $("#artifactContent").value.trim(), editId = $("#artifactEditId").value || null;
   if (!title || !content) return;
   let sourceUrl = null;
   try {
     const raw = $("#artifactSource").value.trim();
     if (raw) { const parsed = new URL(raw); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Sumber harus menggunakan HTTPS atau HTTP."); sourceUrl = parsed.href; }
-    await saveProjectRecord("artifacts", title, content, $("#artifactType").value, sourceUrl);
-    $("#artifactForm").reset();
+    await saveProjectRecord("artifacts", title, content, $("#artifactType").value, sourceUrl, editId);
+    $("#artifactForm").reset(); $("#artifactEditId").value = ""; $("#artifactSubmit").textContent = "Simpan artefak";
   } catch (error) { notify(error.message); }
 });
 $("#memoryList").addEventListener("click", async event => {
+  const edit = event.target.closest("[data-edit-memory]");
+  if (edit) {
+    const item = state.memory.find(entry => entry.id === edit.dataset.editMemory);
+    if (!item) return;
+    $("#memoryEditId").value = item.id; $("#memoryKind").value = item.kind;
+    $("#memoryTitle").value = item.title; $("#memoryContent").value = item.content;
+    $("#memorySubmit").textContent = "Simpan perubahan"; $("#memoryTitle").focus(); return;
+  }
   const button = event.target.closest("[data-delete-memory]");
   if (!button || !confirm("Hapus catatan ini dari proyek?")) return;
-  await deleteRecord("memory", button.dataset.deleteMemory); await addActivity("memory.deleted"); await refresh();
+  const item = state.memory.find(entry => entry.id === button.dataset.deleteMemory);
+  await deleteRecord("memory", button.dataset.deleteMemory); await addActivity("memory.deleted", item?.title || "", item?.projectId || null); await refresh();
 });
 $("#artifactList").addEventListener("click", async event => {
+  const edit = event.target.closest("[data-edit-artifact]");
+  if (edit) {
+    const item = state.artifacts.find(entry => entry.id === edit.dataset.editArtifact);
+    if (!item) return;
+    $("#artifactEditId").value = item.id; $("#artifactType").value = item.type;
+    $("#artifactTitle").value = item.title; $("#artifactContent").value = item.content;
+    $("#artifactSource").value = item.sourceUrl || "";
+    $("#artifactSubmit").textContent = "Simpan perubahan"; $("#artifactTitle").focus(); return;
+  }
   const button = event.target.closest("[data-delete-artifact]");
   if (!button || !confirm("Hapus artefak ini dari proyek?")) return;
-  await deleteRecord("artifacts", button.dataset.deleteArtifact); await addActivity("artifact.deleted"); await refresh();
+  const item = state.artifacts.find(entry => entry.id === button.dataset.deleteArtifact);
+  await deleteRecord("artifacts", button.dataset.deleteArtifact); await addActivity("artifact.deleted", item?.title || "", item?.projectId || null); await refresh();
 });
 
 $("#jobList").addEventListener("click", async event => {
@@ -264,7 +310,7 @@ $("#jobList").addEventListener("click", async event => {
   try {
     const updated = { ...transitionJob(job, nextStatus), statusLabel: labels[nextStatus] };
     await putRecord("jobs", updated);
-    await addActivity("job.status_changed", `${job.id}:${nextStatus}`);
+    await addActivity("job.status_changed", `${job.title}: ${nextStatus}`, job.projectId || null);
     await refresh();
     notify(nextStatus === "queued" ? "Pekerjaan masuk antrean lokal. Belum ada AI yang dijalankan." : "Pekerjaan dibatalkan.");
   } catch (error) { notify(error.message); }
@@ -308,6 +354,7 @@ $("#projectList").addEventListener("click", async event => {
   if (!project) return;
   try {
     await setCurrentProject(project.id);
+    await addActivity("project.selected", project.title, project.id);
     notify("Proyek aktif: " + project.title);
     await refresh();
   } catch (error) { notify(error.message); }
