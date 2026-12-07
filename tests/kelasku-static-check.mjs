@@ -9,7 +9,7 @@ const features = read("kelasku/core/features.js");
 const sw = read("kelasku/service-worker.js");
 const manifest = JSON.parse(read("kelasku/manifest.json"));
 
-for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md", "kelasku/core/orchestration.js", "kelasku/core/features.js", "kelasku/video-studio.html", "kelasku/video-studio.css", "kelasku/video-studio.js", "kelasku/agent-commons.html", "kelasku/agent-commons.css", "kelasku/agent-commons.js", "kelasku/core/agent-protocol.js"]) {
+for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md", "kelasku/core/orchestration.js", "kelasku/core/features.js", "kelasku/video-studio.html", "kelasku/video-studio.css", "kelasku/video-studio.js", "kelasku/agent-commons.html", "kelasku/agent-commons.css", "kelasku/agent-commons.js", "kelasku/core/agent-protocol.js", ".github/workflows/agent-task-intake.yml"]) {
   assert.ok(existsSync(path), `Missing shell asset: ${path}`);
 }
 assert.equal(manifest.start_url, "./");
@@ -110,5 +110,7 @@ assert.ok(agentJs.includes('putRecord("agentMessages"')&&agentJs.includes('putRe
 assert.ok(agentJs.includes("BUILTIN_AGENTS")&&agentJs.includes("exportQueue")&&agentJs.includes("toGitHubIssuePacket"),"Agent Commons must use the central agent registry and validated GitHub issue packets.");
 const protocol=read("kelasku/core/agent-protocol.js");
 assert.ok(protocol.includes("validateAgentTaskEnvelope")&&protocol.includes("agentTaskIdempotencyKey")&&protocol.includes("internal-only"),"GitHub task bridge must validate task envelopes, privacy, and idempotency.");
+const intake=read(".github/workflows/agent-task-intake.yml");
+assert.ok(intake.includes("github.event.repository.private == true")&&intake.includes("issues: write")&&intake.includes("agent-task-validation"),"GitHub task intake must be private-repository-only and update an acknowledgement comment.");
 assert.ok(agentCss.includes(".conversation")&&agentCss.includes("@media"),"Agent Commons must include responsive conversation UI.");
 
