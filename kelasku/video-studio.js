@@ -69,4 +69,44 @@ function renderEditableCues(){const subs=$("#subtitleList");subs.innerHTML=state
 const originalUpdateLists=updateLists;updateLists=function(){originalUpdateLists();renderEditableCues()};
 $("#subtitleList").addEventListener("click",e=>{const del=e.target.closest("[data-delete-cue]"),save=e.target.closest("[data-save-cue]");if(del){state.cues.splice(Number(del.dataset.deleteCue),1);updateLists();drawFrame();return}if(save){const i=Number(save.dataset.saveCue),root=save.closest("[data-cue]");if(!root||!state.cues[i])return;const start=Number(root.querySelector("[data-cue-start]").value),end=Number(root.querySelector("[data-cue-end]").value),text=root.querySelector("[data-cue-text]").value.trim();if(!Number.isFinite(start)||!Number.isFinite(end)||start<0||end<=start||!text){setStatus("Periksa waktu dan isi subtitle: waktu akhir harus lebih besar dari waktu mulai.");return}const cue=state.cues[i];cue.start=start;cue.end=end;cue.text=text;if(Array.isArray(cue.words)){const span=end-start;cue.words=cue.words.map((word,j)=>({...word,start:start+span*j/cue.words.length,end:start+span*(j+1)/cue.words.length}))}updateLists();drawFrame();setStatus("Subtitle "+(i+1)+" diperbarui.")}});
 $("#subtitleList").addEventListener("change",e=>{if(e.target.matches("[data-cue-start],[data-cue-end]"))e.target.closest(".cue-editor")?.querySelector(".cue-save")?.click()});
-$("#projectImport").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>2*1024*1024)throw new Error("File proyek terlalu besar (maksimal 2 MB).");const data=JSON.parse(await file.text());if(!data||data.version!==1||!Array.isArray(data.overlays)||!Array.isArray(data.cues))throw new Error("Format proyek tidak dikenali.");state.overlays=data.overlays.filter(x=>x&&typeof x.text==="string"&&Number.isFinite(Number(x.start))&&Number.isFinite(Number(x.duration))&&Number(x.duration)>0).slice(0,500);state.cues=data.cues.filter(x=>x&&typeof x.text==="string"&&Number.isFinite(Number(x.start))&&Number.isFinite(Number(x.end))&&Number(x.start)>=0&&Number(x.end)>Number(x.start)).slice(0,2000).map(x=>({start:Number(x.start),end:Number(x.end),text:x.text.slice(0,500)}));state.restorePending=true;if(["9:16","16:9","1:1","4:5"].includes(data.aspect))$("#aspect").value=data.aspect;if(["bold","karaoke","box","minimal","neon"].includes(data.captionStyle))$("#captionStyle").value=data.captionStyle;if(Number.isFinite(Number(data.captionSize)))$("#captionSize").value=String(Math.min(82,Math.max(30,Number(data.captionSize))));if(["top","middle","bottom"].includes(data.captionPosition))$("#captionPosition").value=data.captionPosition;resizeCanvas();updateLists();drawFrame();setStatus("Proyek dipulihkan. Pilih kembali file video sumber untuk melanjutkan ekspor.")}catch(error){setStatus("Impor proyek gagal: "+error.message)}finally{e.target.value=""}});
+$("#projectImport").addEventListener("change",async e=>{const file=e.target.files?.[0];if(!file)return;try{if(file.size>2*1024*1024)throw new Error("File proyek terlalu besar (maksimal 2 MB).");const data=JSON.parse(await file.text());if(!data||data.version!==1||!Array.isArray(data.overlays)||!Array.isArray(data.cues))throw new Error("Format proyek tidak dikenali.");state.overlays=data.overlays.filter(x=>x&&typeof x.text==="string"&&Number.isFinite(Number(x.start))&&Number.isFinite(Number(x.duration))&&Number(x.duration)>0).slice(0,500);state.cues=data.cues.filter(x=>x&&typeof x.text==="string"&&Number.isFinite(Number(x.start))&&Number.isFinite(Number(x.end))&&Number(x.start)>=0&&Number(x.end)>Number(x.start)).slice(0,2000).map(x=>({start:Number(x.start),end:Number(x.end),text:x.text.slice(0,500),...(Array.isArray(x.words)?{words:x.words.filter(w=>w&&typeof w.text==="string"&&Number.isFinite(Number(w.start))&&Number.isFinite(Number(w.end))&&Number(w.end)>Number(w.start)).slice(0,100).map(w=>({text:w.text.slice(0,80),start:Number(w.start),end:Number(w.end)}))}:{})}));state.restorePending=true;if(["9:16","16:9","1:1","4:5"].includes(data.aspect))$("#aspect").value=data.aspect;if(["bold","karaoke","box","minimal","neon"].includes(data.captionStyle))$("#captionStyle").value=data.captionStyle;if(Number.isFinite(Number(data.captionSize)))$("#captionSize").value=String(Math.min(82,Math.max(30,Number(data.captionSize))));if(["top","middle","bottom"].includes(data.captionPosition))$("#captionPosition").value=data.captionPosition;resizeCanvas();updateLists();drawFrame();setStatus("Proyek dipulihkan. Pilih kembali file video sumber untuk melanjutkan ekspor.")}catch(error){setStatus("Impor proyek gagal: "+error.message)}finally{e.target.value=""}});
+
+
+// Undo/redo history for edit operations. History stores project metadata, never source media.
+const history={undo:[],redo:[],last:"",limit:60,restoring:false};
+function projectSnapshot(){return {overlays:structuredClone(state.overlays),cues:structuredClone(state.cues),aspect:$("#aspect").value,captionStyle:$("#captionStyle").value,captionSize:$("#captionSize").value,captionPosition:$("#captionPosition").value}}
+function historyRecord(){
+ if(history.restoring)return;
+ const snapshot=projectSnapshot(),serialized=JSON.stringify(snapshot);
+ if(serialized===history.last)return;
+ if(history.last)history.undo.push(history.last);
+ history.last=serialized;history.redo.length=0;
+ if(history.undo.length>history.limit)history.undo.shift();
+ renderHistoryButtons();
+}
+function renderHistoryButtons(){
+ const undo=$("#undoEdit"),redo=$("#redoEdit");
+ if(undo)undo.disabled=history.undo.length===0;
+ if(redo)redo.disabled=history.redo.length===0;
+}
+function applyHistorySnapshot(serialized){
+ const data=JSON.parse(serialized);history.restoring=true;
+ state.overlays=data.overlays;state.cues=data.cues;
+ $("#aspect").value=data.aspect;$("#captionStyle").value=data.captionStyle;
+ $("#captionSize").value=data.captionSize;$("#captionPosition").value=data.captionPosition;
+ resizeCanvas();updateLists();drawFrame();history.last=JSON.stringify(projectSnapshot());
+ history.restoring=false;renderHistoryButtons();
+}
+function undoEdit(){if(!history.undo.length)return;history.redo.push(history.last);applyHistorySnapshot(history.undo.pop());setStatus("Perubahan terakhir dibatalkan.")}
+function redoEdit(){if(!history.redo.length)return;history.undo.push(history.last);applyHistorySnapshot(history.redo.pop());setStatus("Perubahan dipulihkan kembali.");}
+const updateListsWithHistory=updateLists;
+updateLists=function(){updateListsWithHistory();historyRecord()};
+$("#undoEdit").addEventListener("click",undoEdit);
+$("#redoEdit").addEventListener("click",redoEdit);
+window.addEventListener("keydown",e=>{
+ const key=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+ if(!mod||e.altKey)return;
+ if(key==="z"){e.preventDefault();if(e.shiftKey)redoEdit();else undoEdit()}
+ else if(key==="y"){e.preventDefault();redoEdit()}
+});
+historyRecord();
