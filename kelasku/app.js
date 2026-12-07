@@ -89,7 +89,7 @@ function render() {
 function renderTeam() {
   const queued = state.jobs.filter(job => ["queued","planning","running","reviewing"].includes(job.status)).length;
   $("#teamJobTotal").textContent = String(state.jobs.length); $("#teamQueueTotal").textContent = String(queued);
-  $("#teamAgentTotal").textContent = String(BUILTIN_AGENTS.length); $("#teamDivisionTotal").textContent = "7";
+  $("#teamAgentTotal").textContent = String(BUILTIN_AGENTS.length); $("#teamDivisionTotal").textContent = String(STUDIOS.length);
   const labels = {"agent.education":"PENDIDIKAN","agent.research":"RISET","agent.editor":"EDITORIAL","agent.engineering":"TEKNOLOGI","agent.business":"OPERASIONAL","agent.librarian":"ARSIP","agent.auditor":"AUDIT"};
   const icons = {"agent.education":"EDU","agent.research":"R&D","agent.editor":"EDIT","agent.engineering":"DEV","agent.business":"OPS","agent.librarian":"LIB","agent.auditor":"QA"};
   $("#agentRoster").innerHTML = BUILTIN_AGENTS.filter(agent=>agent.id!=="agent.ceo").map(agent=>
