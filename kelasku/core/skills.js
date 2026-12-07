@@ -16,7 +16,7 @@ export function validateSkill(skill,{trustedBuiltin=false}={}) {
  if(!skill||typeof skill!=="object"||Array.isArray(skill)) return {ok:false,error:"INVALID_SKILL"};
  const required=["id","name","version","description","capabilityId","riskLevel","allowedTools"];
  if(required.some(key=>typeof skill[key]!=="string"||!skill[key].trim())||!Array.isArray(skill.allowedTools)) return {ok:false,error:"INVALID_SKILL"};
- if(!/^skill\\.[a-z0-9-]+$/.test(skill.id)||!/^\\d+\\.\\d+\\.\\d+$/.test(skill.version)||!SKILL_RISK_LEVELS.includes(skill.riskLevel)) return {ok:false,error:"INVALID_SKILL"};
+ if(!/^skill\.[a-z0-9-]+$/.test(skill.id)||!/^\d+\.\d+\.\d+$/.test(skill.version)||!SKILL_RISK_LEVELS.includes(skill.riskLevel)) return {ok:false,error:"INVALID_SKILL"};
  if(skill.allowedTools.some(tool=>!ALLOWED_TOOLS.includes(tool))) return {ok:false,error:"UNKNOWN_TOOL"};
  for(const [key,max] of Object.entries({maxSteps:SKILL_LIMITS.maxSteps,maxCalls:SKILL_LIMITS.maxCalls,maxInputChars:SKILL_LIMITS.maxInputChars,maxOutputTokens:SKILL_LIMITS.maxOutputTokens,maxDeadlineMs:SKILL_LIMITS.maxDeadlineMs})) if(!Number.isInteger(skill[key])||skill[key]<0||skill[key]>max) return {ok:false,error:"LIMIT_EXCEEDED"};
  if(skill.executable===true||skill.code!==undefined||skill.script!==undefined||skill.endpoint!==undefined) return {ok:false,error:"EXECUTABLE_SKILL_FORBIDDEN"};
