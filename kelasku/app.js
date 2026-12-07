@@ -103,7 +103,8 @@ async function saveProjectRecord(storeName, title, content, kind, sourceUrl = nu
   await refresh();
   notify(storeName === "memory" ? "Ingatan proyek disimpan." : "Artefak proyek disimpan.");
 }
-\nfunction readSettings() {
+
+function readSettings() {
   try { return JSON.parse(localStorage.getItem(settingsKey) || "{}"); }
   catch { return {}; }
 }
@@ -251,7 +252,8 @@ $("#artifactList").addEventListener("click", async event => {
   if (!button || !confirm("Hapus artefak ini dari proyek?")) return;
   await deleteRecord("artifacts", button.dataset.deleteArtifact); await addActivity("artifact.deleted"); await refresh();
 });
-\n$("#jobList").addEventListener("click", async event => {
+
+$("#jobList").addEventListener("click", async event => {
   const button = event.target.closest("[data-job-action]");
   if (!button) return;
   const job = state.jobs.find(item => item.id === button.dataset.jobId);
