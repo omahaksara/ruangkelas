@@ -226,6 +226,7 @@ async function exportBackup() {
   downloadBlob(blob, `kelasku-backup-${new Date().toISOString().slice(0,10)}.json`);
   $("#backupStatus").textContent = "Cadangan diekspor " + safeDate(new Date().toISOString());
   await addActivity("backup.exported");
+  await refresh();
 }
 
 async function importBackup(file) {
