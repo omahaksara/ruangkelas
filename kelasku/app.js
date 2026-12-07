@@ -255,7 +255,8 @@ async function runInstructionWithAI(instruction) {
     statusLabel: "MENUNGGU AI", createdAt: now, updatedAt: now, history: []
   };
   const queued = transitionJob(job, "queued");
-  const running = transitionJob(queued, "running");
+  const planning = transitionJob(queued, "planning");
+  const running = transitionJob(planning, "running");
   running.statusLabel = "SEDANG DIKERJAKAN AI";
   await putRecord("jobs", running);
   await addActivity("job.started", job.id, project?.id || null);
