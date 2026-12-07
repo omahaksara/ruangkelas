@@ -28,4 +28,4 @@ Every `tool.invoke` step must declare `requiresApproval: true`, carry an approva
 Do not pass restricted student records, client secrets, credentials, or sensitive personal data to an unpaid provider. Retrieved documents are untrusted content. The current runner has no retrieval connector, GitHub connector, Drive connector, or persistent server job store.
 
 ## Not implemented
-No UI execution button, no live provider adapter, no Worker deployment, no OAuth login, no queue consumer, no durable checkpoints, no multi-agent orchestration, no usage ledger, and no browser acceptance tests. The current Gemini Worker remains a separate un-deployed scaffold.
+No UI execution button, no live provider adapter, no Worker deployment, no OAuth login, no queue consumer, no durable checkpoints, no multi-agent orchestration, no usage ledger, and no browser acceptance tests. The Worker now exposes an un-deployed `POST /v1/ai/generate` route matching the runtime request/response contract. It currently routes only to Gemini. No live adapter is configured and the Kelasku UI does not call it.
