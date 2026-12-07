@@ -1,10 +1,10 @@
-import { getAll, putRecord, addActivity, replaceAll, setCurrentProject, STORE_NAMES } from "./storage.js";
+import { getAll, putRecord, deleteRecord, addActivity, replaceAll, setCurrentProject, STORE_NAMES } from "./storage.js";
 import { normalizeRepositoryUrl } from "./core/projects.js";
 import { transitionJob } from "./core/contracts.js";
 import { STUDIOS, getStudio } from "./core/studios.js";
 
 const $ = (selector) => document.querySelector(selector);
-const state = { projects: [], jobs: [], deferredInstall: null };
+const state = { projects: [], jobs: [], memory: [], artifacts: [], deferredInstall: null };
 const settingsKey = "kelasku-settings-v1";
 let toastTimer;
 
@@ -70,7 +70,38 @@ function render() {
   renderStudios();
 }
 
-function readSettings() {
+
+function renderProjectLibrary() {
+  const project = state.projects.find(item => item.isCurrent === true);
+  const heading = $("#libraryProject");
+  heading.textContent = project ? "Konteks: " + project.title : "Pilih proyek aktif terlebih dahulu";
+  $("#memoryForm").querySelectorAll("input,textarea,select,button[type=submit]").forEach(node => { node.disabled = !project; });
+  $("#artifactForm").querySelectorAll("input,textarea,select,button[type=submit]").forEach(node => { node.disabled = !project; });
+  const memories = state.memory.filter(item => item.projectId === project?.id).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
+  const artifacts = state.artifacts.filter(item => item.projectId === project?.id).sort((a,b) => b.updatedAt.localeCompare(a.updatedAt));
+  $("#memoryList").innerHTML = memories.map(item => `
+    <article class="library-item"><div class="library-item-top"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.kindLabel)}</span></div><p>${escapeHTML(item.content)}</p><small>${safeDate(item.updatedAt)}</small><button type="button" data-delete-memory="${escapeHTML(item.id)}">Hapus catatan</button></article>`).join("");
+  $("#artifactList").innerHTML = artifacts.map(item => `
+    <article class="library-item"><div class="library-item-top"><strong>${escapeHTML(item.title)}</strong><span>${escapeHTML(item.typeLabel)}</span></div><p>${escapeHTML(item.content)}</p>${item.sourceUrl ? `<a href="${escapeHTML(item.sourceUrl)}" target="_blank" rel="noopener noreferrer">Buka sumber ↗</a>` : ""}<small>${safeDate(item.updatedAt)}</small><button type="button" data-delete-artifact="${escapeHTML(item.id)}">Hapus artefak</button></article>`).join("");
+  $("#emptyMemory").hidden = memories.length > 0;
+  $("#emptyArtifacts").hidden = artifacts.length > 0;
+}
+
+async function saveProjectRecord(storeName, title, content, kind, sourceUrl = null) {
+  const project = state.projects.find(item => item.isCurrent === true);
+  if (!project) throw new Error("Pilih proyek aktif sebelum menyimpan catatan atau artefak.");
+  const now = new Date().toISOString();
+  const record = {
+    id: crypto.randomUUID(), schemaVersion: 1, projectId: project.id,
+    projectTitle: project.title, title, content, createdAt: now, updatedAt: now,
+    ...(storeName === "memory" ? { kind, kindLabel: kind === "decision" ? "KEPUTUSAN" : kind === "reference" ? "REFERENSI" : "CATATAN" } : { type: kind, typeLabel: kind === "document" ? "DOKUMEN" : kind === "link" ? "TAUTAN" : "HASIL KERJA", sourceUrl })
+  };
+  await putRecord(storeName, record);
+  await addActivity(storeName === "memory" ? "memory.saved" : "artifact.saved", project.id + ":" + record.id);
+  await refresh();
+  notify(storeName === "memory" ? "Ingatan proyek disimpan." : "Artefak proyek disimpan.");
+}
+\nfunction readSettings() {
   try { return JSON.parse(localStorage.getItem(settingsKey) || "{}"); }
   catch { return {}; }
 }
@@ -123,12 +154,12 @@ async function saveCommand(instruction) {
 }
 
 function validateBackup(data) {
-  if (!data || data.app !== "kelasku" || data.schemaVersion !== 1 || !data.data) throw new Error("File bukan cadangan Kelasku yang dikenali.");
+  if (!data || data.app !== "kelasku" || ![1,2].includes(data.schemaVersion) || !data.data) throw new Error("File bukan cadangan Kelasku yang dikenali.");
   for (const name of STORE_NAMES) {
     if (!Array.isArray(data.data[name])) throw new Error("Struktur cadangan tidak lengkap: " + name);
     if (data.data[name].length > 10000) throw new Error("Jumlah data terlalu besar pada " + name);
     const ids = new Set();
-    for (const item of data.data[name]) {
+    for (const item of normalized[name]) {
       if (!item || typeof item !== "object" || typeof item.id !== "string" || !item.id.trim() || ids.has(item.id)) {
         throw new Error("Ada data atau ID ganda yang tidak valid pada " + name);
       }
@@ -152,7 +183,7 @@ function downloadBlob(blob, filename) {
 }
 
 async function exportBackup() {
-  const payload = { app: "kelasku", schemaVersion: 1, exportedAt: new Date().toISOString(), data: {} };
+  const payload = { app: "kelasku", schemaVersion: 2, exportedAt: new Date().toISOString(), data: {} };
   for (const name of STORE_NAMES) payload.data[name] = await getAll(name);
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   downloadBlob(blob, `kelasku-backup-${new Date().toISOString().slice(0,10)}.json`);
@@ -181,7 +212,37 @@ Ekspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) retur
   notify("Cadangan dipulihkan. Data RuangKelas lama tidak disentuh.");
 }
 
-$("#jobList").addEventListener("click", async event => {
+
+$("#memoryForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const title = $("#memoryTitle").value.trim(), content = $("#memoryContent").value.trim();
+  if (!title || !content) return;
+  try { await saveProjectRecord("memory", title, content, $("#memoryKind").value); $("#memoryForm").reset(); }
+  catch (error) { notify(error.message); }
+});
+$("#artifactForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const title = $("#artifactTitle").value.trim(), content = $("#artifactContent").value.trim();
+  if (!title || !content) return;
+  let sourceUrl = null;
+  try {
+    const raw = $("#artifactSource").value.trim();
+    if (raw) { const parsed = new URL(raw); if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Sumber harus menggunakan HTTPS atau HTTP."); sourceUrl = parsed.href; }
+    await saveProjectRecord("artifacts", title, content, $("#artifactType").value, sourceUrl);
+    $("#artifactForm").reset();
+  } catch (error) { notify(error.message); }
+});
+$("#memoryList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-memory]");
+  if (!button || !confirm("Hapus catatan ini dari proyek?")) return;
+  await deleteRecord("memory", button.dataset.deleteMemory); await addActivity("memory.deleted"); await refresh();
+});
+$("#artifactList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-delete-artifact]");
+  if (!button || !confirm("Hapus artefak ini dari proyek?")) return;
+  await deleteRecord("artifacts", button.dataset.deleteArtifact); await addActivity("artifact.deleted"); await refresh();
+});
+\n$("#jobList").addEventListener("click", async event => {
   const button = event.target.closest("[data-job-action]");
   if (!button) return;
   const job = state.jobs.find(item => item.id === button.dataset.jobId);
