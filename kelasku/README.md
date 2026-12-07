@@ -16,10 +16,10 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 - PWA shell dan cache aset statis.
 - Tampilan responsif untuk HP dan desktop.
 
-## Yang belum tersedia
+- Kontrak AI Runtime lokal: template planner, provider adapter interface, batas jumlah langkah/panggilan, pembatalan, dan approval gate untuk tool. Hanya diuji dengan mock; belum memanggil provider sungguhan.\n\n## Yang belum tersedia
 
-- Belum ada panggilan Gemini/GPT/Claude.
-- Belum ada login, Worker, sinkronisasi Drive/Sheets, orkestrator AI, multi-agent, atau otomasi.
+- Belum ada panggilan Gemini/GPT/Claude. AI Runtime belum terhubung ke Worker dan template planner bukan planner AI.
+- Worker masih scaffold belum dideploy; belum ada login UI, sinkronisasi Drive/Sheets, queue consumer, orkestrator multi-agent, atau otomasi.
 - Pekerjaan yang disimpan belum dieksekusi oleh AI.
 - Memory/artefak belum mendukung unggah lampiran, sinkronisasi cloud, pencarian semantik, atau retrieval ke AI.
 - Timeline adalah riwayat lokal, dibatasi 30 entri terbaru pada tampilan; belum ada audit log tahan manipulasi.\n- Approval Center hanya mencatat keputusan lokal; belum ada AI yang mengajukan atau menjalankan permintaan, dan belum ada autentikasi akun pemilik.
