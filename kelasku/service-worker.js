@@ -1,5 +1,5 @@
 const CACHE_NAME = "kelasku-shell-v1";
-const SHELL_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./storage.js", "./manifest.json", "./icon.svg"];
+const SHELL_FILES = ["./", "./index.html", "./styles.css", "./app.js", "./storage.js", "./core/studios.js", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
