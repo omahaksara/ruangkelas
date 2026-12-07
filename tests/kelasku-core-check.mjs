@@ -4,6 +4,7 @@ import {PROVIDERS,chooseProvider,assertProviderEnabled} from "../kelasku/core/pr
 import {STUDIOS,getStudio} from "../kelasku/core/studios.js";
 import {normalizeRepositoryUrl} from "../kelasku/core/projects.js";
 import {APPROVAL_STATES,canTransitionApproval,transitionApproval,validateApprovalRequest} from "../kelasku/core/approvals.js";
+import {RUNTIME_LIMITS,inferTask,createTaskPlan,validateTaskPlan,runTaskPlan} from "../kelasku/core/ai-runtime.js";
 assert.equal(JOB_STATES.includes("paused"),true);
 assert.equal(canTransition("draft","queued"),true);
 assert.equal(canTransition("succeeded","running"),false);
@@ -42,3 +43,23 @@ const approved=transitionApproval({id:"a1",status:"pending"}, "approved","owner"
 assert.equal(approved.status,"approved"); assert.equal(approved.decidedBy,"owner");
 assert.throws(()=>transitionApproval(approved,"rejected"));
 console.log("Approval Center contracts passed.");
+
+assert.equal(inferTask("research"),"research");
+assert.equal(inferTask("development"),"code");
+const taskPlan=createTaskPlan({id:"job-1",projectId:"p1",studioId:"writing",instruction:"Draft a short article."},{providerId:"mock",now:"2026-12-07T00:00:00.000Z"});
+assert.equal(taskPlan.planner,"template");
+assert.equal(taskPlan.steps.length,1);
+assert.equal(validateTaskPlan(taskPlan).ok,true);
+assert.equal(RUNTIME_LIMITS.maxProviderCalls,4);
+assert.equal(validateTaskPlan({...taskPlan,steps:[...taskPlan.steps,{...taskPlan.steps[0],id:"second"}]}).ok,true);
+const generated=await runTaskPlan(taskPlan,{enabledProviders:["mock"],adapters:{mock:{generate:async request=>({output:"Draft result",usage:{inputTokens:10}})}}});
+assert.equal(generated.status,"succeeded");
+assert.equal(generated.outputs[0].output,"Draft result");
+await assert.rejects(()=>runTaskPlan(taskPlan,{enabledProviders:[],adapters:{}}),/PROVIDER_NOT_ENABLED/);
+await assert.rejects(()=>runTaskPlan(taskPlan,{enabledProviders:["mock"],allowPaid:true,adapters:{mock:{generate:async()=>({output:"x"})}}}),/PAID_FALLBACK_FORBIDDEN/);
+const toolPlan={...taskPlan,steps:[{id:"tool-1",kind:"tool.invoke",tool:"github.write",input:{},requiresApproval:true,approvalId:"approval-1"}]};
+await assert.rejects(()=>runTaskPlan(toolPlan,{enabledProviders:[],adapters:{},tools:{"github.write":async()=>true}}),/APPROVAL_REQUIRED/);
+const toolResult=await runTaskPlan(toolPlan,{enabledProviders:[],adapters:{},approvedApprovalIds:["approval-1"],tools:{"github.write":async()=> "preview-only"}});
+assert.equal(toolResult.outputs[0].output,"preview-only");
+assert.equal(validateTaskPlan({...toolPlan,steps:[{...toolPlan.steps[0],requiresApproval:false}]}).error,"APPROVAL_REQUIRED");
+console.log("AI runtime contracts passed.");
