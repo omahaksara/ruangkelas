@@ -9,10 +9,10 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 - Command Center lokal untuk menyimpan instruksi sebagai pekerjaan.
 - Pembuatan dan pemilihan proyek, termasuk tautan repository GitHub (tautan saja, belum ada akses API).
 - Project Memory: catatan, keputusan, dan referensi yang terikat pada proyek aktif; catatan dapat diubah atau dihapus.
-- Activity Timeline: jejak proyek untuk pembuatan/pemilihan proyek, pekerjaan, memory, artefak, dan aktivitas backup.
+- Approval Center lokal: catat permintaan aksi, uraian dampak, lalu setujui/tolak/batalkan dengan keputusan pemilik; tidak mengeksekusi aksi eksternal.\n- Activity Timeline: jejak proyek untuk pembuatan/pemilihan proyek, pekerjaan, memory, artefak, dan aktivitas backup.
 - Artifact Library: ringkasan teks, hasil kerja, dan tautan sumber per proyek.
 - Penyimpanan IndexedDB dengan database `kelasku-workspace`.
-- Ekspor dan pemulihan cadangan JSON skema v2 dengan validasi dan backup sebelum restore; file backup v1 tetap diterima.
+- Ekspor dan pemulihan cadangan JSON skema v3 dengan validasi dan backup sebelum restore; file backup v1 tetap diterima.
 - PWA shell dan cache aset statis.
 - Tampilan responsif untuk HP dan desktop.
 
@@ -22,11 +22,11 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 - Belum ada login, Worker, sinkronisasi Drive/Sheets, orkestrator AI, multi-agent, atau otomasi.
 - Pekerjaan yang disimpan belum dieksekusi oleh AI.
 - Memory/artefak belum mendukung unggah lampiran, sinkronisasi cloud, pencarian semantik, atau retrieval ke AI.
-- Timeline adalah riwayat lokal, dibatasi 30 entri terbaru pada tampilan; belum ada audit log tahan manipulasi.
+- Timeline adalah riwayat lokal, dibatasi 30 entri terbaru pada tampilan; belum ada audit log tahan manipulasi.\n- Approval Center hanya mencatat keputusan lokal; belum ada AI yang mengajukan atau menjalankan permintaan, dan belum ada autentikasi akun pemilik.
 
 ## Privasi dan isolasi
 
-Kelasku tidak membaca atau menulis key `ruangkelas-*`. Pengaturan kecil menggunakan `kelasku-settings-v1`; data proyek/pekerjaan/log/memory/artefak menggunakan IndexedDB `kelasku-workspace` versi 2. Catatan dan artefak ditampilkan berdasarkan proyek aktif; belum ada retrieval lintas proyek. Service worker hanya untuk shell statis dan tidak menyimpan respons API atau data pribadi.
+Kelasku tidak membaca atau menulis key `ruangkelas-*`. Pengaturan kecil menggunakan `kelasku-settings-v1`; data proyek/pekerjaan/log/memory/artefak menggunakan IndexedDB `kelasku-workspace` versi 3. Catatan dan artefak ditampilkan berdasarkan proyek aktif; belum ada retrieval lintas proyek. Service worker hanya untuk shell statis dan tidak menyimpan respons API atau data pribadi.
 
 ## Menjalankan
 
