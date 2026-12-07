@@ -41,3 +41,12 @@ Gunakan tombol **Ekspor cadangan** secara berkala. Pulihkan hanya file JSON yang
 ## Status pengujian
 
 CI sintaks, static shell/core contracts, dan wiring lulus pada commit `bce6976` (Kelasku run `47811177677`, RuangKelas run `47811177657`). Browser HP/desktop, migrasi IndexedDB nyata, PWA/offline runtime, dan alur ekspor/pulihkan belum diuji manual. PR #12 masih draft; perubahan belum masuk `main`.
+
+
+## Organisasi AI dan Skill
+
+- Katalog struktur organisasi: pemilik sebagai otoritas tertinggi, CEO koordinator, pimpinan divisi, sekretaris arsip, dan auditor internal.
+- Katalog tujuh skill deklaratif dengan allowlist tool dan batas input/output/waktu.
+- Semua agen masih berstatus `catalog_only`; belum ada multi-agent aktif, delegasi, worker persisten, atau pekerjaan otomatis.
+- Agen tidak dapat menyetujui tindakan sendiri atau memberi izin. Tindakan sensitif tetap menjadi keputusan pemilik.
+- Skill hanya metadata, tidak memuat kode eksekusi, token, secret, atau endpoint eksternal.
