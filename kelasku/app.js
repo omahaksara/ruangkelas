@@ -423,7 +423,7 @@ function validateBackup(data) {
   }
   const normalized = { ...data.data };
   for (const name of STORE_NAMES) {
-    if (normalized[name] === undefined && ["memory", "artifacts", "approvals"].includes(name)) normalized[name] = [];
+    if (normalized[name] === undefined && ["memory", "artifacts", "approvals", "agentMessages", "agentTasks"].includes(name)) normalized[name] = [];
     if (!Array.isArray(normalized[name])) throw new Error("Struktur cadangan tidak lengkap: " + name);
     if (normalized[name].length > 10000) throw new Error("Jumlah data terlalu besar pada " + name);
     const ids = new Set();
