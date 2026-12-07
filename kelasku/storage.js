@@ -87,7 +87,16 @@ export async function replaceAll(data) {
   await done;
 }
 
-export async function deleteRecord(storeName, id) {\n  assertStore(storeName);\n  const db = await openDatabase();\n  const tx = db.transaction(storeName, "readwrite");\n  const done = transactionDone(tx, "Penghapusan gagal.");\n  tx.objectStore(storeName).delete(id);\n  await done;\n}\n\nexport async function addActivity(action, detail = "") {
+export async function deleteRecord(storeName, id) {
+  assertStore(storeName);
+  const db = await openDatabase();
+  const tx = db.transaction(storeName, "readwrite");
+  const done = transactionDone(tx, "Penghapusan gagal.");
+  tx.objectStore(storeName).delete(id);
+  await done;
+}
+
+export async function addActivity(action, detail = "") {
   return putRecord("activity", {
     id: crypto.randomUUID(),
     action,
