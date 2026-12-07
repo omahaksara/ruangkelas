@@ -9,7 +9,7 @@ const features = read("kelasku/core/features.js");
 const sw = read("kelasku/service-worker.js");
 const manifest = JSON.parse(read("kelasku/manifest.json"));
 
-for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md", "kelasku/core/orchestration.js", "kelasku/core/features.js", "kelasku/video-studio.html", "kelasku/video-studio.css", "kelasku/video-studio.js"]) {
+for (const path of ["kelasku/styles.css", "kelasku/icon.svg", "kelasku/README.md", "kelasku/core/orchestration.js", "kelasku/core/features.js", "kelasku/video-studio.html", "kelasku/video-studio.css", "kelasku/video-studio.js", "kelasku/agent-commons.html", "kelasku/agent-commons.css", "kelasku/agent-commons.js"]) {
   assert.ok(existsSync(path), `Missing shell asset: ${path}`);
 }
 assert.equal(manifest.start_url, "./");
@@ -46,7 +46,7 @@ assert.ok(app.includes("project.repositoryUrl"), "Project cards must display the
 assert.ok(app.includes("activeStudio"), "Selected studio must persist as workspace context.");
 assert.ok(app.includes("studioId: activeStudio?.id"), "New jobs must retain their originating studio context.");
 assert.ok(app.includes("ids.has(item.id)"), "Backup restore must reject duplicate record IDs.");
-assert.ok(app.includes("[1, 2, 3].includes(data.schemaVersion)"), "Backup restore must accept v1, v2 and v3 exports.");
+assert.ok(app.includes("[1, 2, 3, 4].includes(data.schemaVersion)"), "Backup restore must accept v1, v2 and v3 exports.");
 assert.ok(app.includes("normalized[name] = []"), "Legacy v1 backups must initialize new stores without losing old data.");
 assert.ok(app.includes("projectId === project?.id"), "Memory and artifacts must be filtered to the active project.");
 assert.ok(app.includes("state.activity = await getAll(\"activity\")"), "Timeline must load activity records from IndexedDB.");
@@ -57,8 +57,8 @@ assert.ok(storage.includes("projectId: typeof projectId === \"string\""), "Activ
 assert.ok(app.includes("schemaVersion: 3, exportedAt:"), "New backups must include the v3 approval store.");
 assert.ok(app.includes("window.setTimeout(() => URL.revokeObjectURL(url), 1500)"), "Downloads must not revoke their object URL immediately.");
 assert.ok(storage.includes('"kelasku-workspace"'));
-assert.ok(storage.includes('["projects", "jobs", "activity", "memory", "artifacts", "approvals"]'));
-assert.ok(storage.includes("const DB_VERSION = 3"), "IndexedDB must migrate existing v1 databases without recreating them.");
+assert.ok(storage.includes('["projects", "jobs", "activity", "memory", "artifacts", "approvals", "agentMessages", "agentTasks"]'));
+assert.ok(storage.includes("const DB_VERSION = 4"), "IndexedDB must migrate existing v1 databases without recreating them.");
 assert.ok(storage.includes("export async function deleteRecord"), "Memory and artifact records need a scoped deletion operation.");
 assert.ok(storage.includes("function transactionDone"), "IndexedDB completion handlers must be registered before requests.");
 assert.ok(storage.includes("await Promise.all([requestResult"), "Reads and writes must wait for transaction completion.");
@@ -102,3 +102,11 @@ for (const feature of ["function renderTimeline()", "function snapTimeline(value
 assert.ok(videoCss.includes(".timeline-track") && videoCss.includes(".timeline-clip.is-selected") && videoCss.includes(".clip-resize"), "Timeline must style distinct tracks, selected clips, and resize handles.");
 assert.ok(videoJs.includes('replace(/\\\\s+([,.!?])/g,"$1")')===false, "Subtitle punctuation cleanup must not use a literal backslash-s pattern.");
 console.log("Kelasku Video Studio timeline checks passed.");
+const agentHtml=read("kelasku/agent-commons.html");
+const agentJs=read("kelasku/agent-commons.js");
+const agentCss=read("kelasku/agent-commons.css");
+assert.ok(agentHtml.includes('id="channels"')&&agentHtml.includes('id="messageForm"')&&agentHtml.includes('id="tasks"'),"Agent Commons must expose channels, message composer, and task queue.");
+assert.ok(agentJs.includes('putRecord("agentMessages"')&&agentJs.includes('putRecord("agentTasks"')&&agentJs.includes("waiting_for_runtime"),"CEO messages must persist and direct messages must create explicit pending tasks.");
+assert.ok(agentJs.includes("BUILTIN_AGENTS")&&agentJs.includes("exportQueue"),"Agent Commons must use the central agent registry and export GitHub queue payloads.");
+assert.ok(agentCss.includes(".conversation")&&agentCss.includes("@media"),"Agent Commons must include responsive conversation UI.");
+
