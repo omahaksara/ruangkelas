@@ -38,3 +38,8 @@ Pemilik manusia adalah otoritas tertinggi dan satu-satunya pihak yang dapat memb
 5. Baru kemudian koneksi provider nyata dengan kuota gratis yang diverifikasi.
 
 Tidak ada kode pihak ketiga yang disalin untuk katalog ini.
+
+
+## Model penugasan dan run lokal
+
+Implementasi awal menambahkan `kelasku/core/orchestration.js`. Setiap pekerjaan memperoleh Assignment berisi PIC spesialis, auditor, proyek, studio, dan scope default-deny. Setiap Run memiliki tiga Step: koordinasi CEO, produksi spesialis, dan pemeriksaan auditor. Run dan Step tersimpan sebagai metadata di record job IndexedDB; belum menjadi queue server, multi-agent execution, atau background worker. Transisi run divalidasi dan diuji. Retry dari status gagal membuat run baru secara konseptual melalui transisi ke antrean, sedangkan riwayat detail lintas percobaan masih menjadi pekerjaan fase berikutnya.
