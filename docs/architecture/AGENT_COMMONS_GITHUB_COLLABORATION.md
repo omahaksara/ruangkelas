@@ -51,7 +51,7 @@ GitHub Actions can host a lightweight event worker within free-tier limits, but 
 ## Phased implementation
 
 1. Local Agent Commons and IndexedDB queue — implemented.
-2. GitHub Issue packet protocol and private-repository task intake validation — implemented; automatic Issue creation and local synchronization are not implemented.
+2. GitHub Issue packet protocol — implemented. Private-repository intake workflow is implemented but inactive in the current public repository until installed in a private operations repository; automatic Issue creation and local synchronization are not implemented.
 3. GitHub App / Actions event receiver and durable task dispatcher — intake validation exists; durable dispatch and execution are not implemented.
 4. Provider adapter, budget/quota guard, and agent execution — not implemented.
 5. Agent replies, handoffs, audit log, and owner approval enforcement — not implemented.
