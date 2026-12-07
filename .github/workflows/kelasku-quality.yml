@@ -28,6 +28,7 @@ jobs:
         run: |
           node --input-type=module --check < kelasku/app.js
           node --input-type=module --check < kelasku/storage.js
+          node --input-type=module --check < kelasku/agent-commons.js
           node --input-type=module --check < kelasku/core/contracts.js
           node --input-type=module --check < kelasku/core/providers.js
           node --input-type=module --check < kelasku/core/studios.js
