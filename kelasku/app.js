@@ -1,5 +1,5 @@
 import { getAll, putRecord, addActivity, replaceAll, STORE_NAMES } from "./storage.js";
-import { STUDIOS } from "./core/studios.js";
+import { STUDIOS, getStudio } from "./core/studios.js";
 
 const $ = (selector) => document.querySelector(selector);
 const state = { projects: [], jobs: [], deferredInstall: null };
@@ -45,7 +45,7 @@ function render() {
     <article class="job-item">
       <div class="job-top"><strong>${escapeHTML(job.title)}</strong><span class="job-state">${escapeHTML(job.statusLabel)}</span></div>
       <p>${escapeHTML(job.instruction)}</p>
-      <div class="job-meta">${escapeHTML(job.projectTitle || "Tanpa proyek")} · ${safeDate(job.createdAt)}</div>
+      <div class="job-meta">${escapeHTML(job.projectTitle || "Tanpa proyek")} · ${escapeHTML(job.studioTitle || "Studio belum dipilih")} · ${safeDate(job.createdAt)}</div>
     </article>`).join("");
   $("#emptyJobs").hidden = jobs.length > 0;
   renderStudios();
