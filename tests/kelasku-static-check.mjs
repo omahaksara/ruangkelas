@@ -15,13 +15,16 @@ assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
-for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice"]) {
+for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
 for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio"]) {
   assert.ok(app.includes(feature), `Missing feature: ${feature}`);
 }
 assert.ok(app.includes("./core/studios.js"), "Workspace UI must consume the central studio registry.");
+assert.ok(app.includes("./core/projects.js"), "Project Hub must use the repository URL policy.");
+assert.ok(app.includes("setCurrentProject"), "Active project selection must use the atomic storage operation.");
+assert.ok(app.includes("project.repositoryUrl"), "Project cards must display the linked repository.");
 assert.ok(app.includes("activeStudio"), "Selected studio must persist as workspace context.");
 assert.ok(app.includes("studioId: activeStudio?.id"), "New jobs must retain their originating studio context.");
 assert.ok(app.includes("ids.has(item.id)"), "Backup restore must reject duplicate record IDs.");
@@ -34,6 +37,7 @@ assert.ok(!app.includes("ruangkelas-"), "Kelasku app must not access RuangKelas 
 assert.ok(!storage.includes("ruangkelas-"), "Kelasku storage adapter must not access RuangKelas storage keys.");
 assert.ok(sw.includes("SHELL_FILES"));
 assert.ok(sw.includes("./core/studios.js"), "Service worker must cache imported studio registry for offline launch.");
+assert.ok(sw.includes("./core/projects.js"), "Service worker must cache Project Hub validation module for offline launch.");
 assert.ok(sw.includes("shellUrls.has(url.href)"), "Service worker must cache only explicitly listed shell files.");
 assert.ok(sw.includes("if (!shellUrls.has(url.href)) return;"), "Service worker must ignore all non-shell requests.");
 console.log("Kelasku static foundation checks passed.");
