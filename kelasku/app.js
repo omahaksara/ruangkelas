@@ -82,6 +82,7 @@ async function createProject(title, goal) {
 async function saveCommand(instruction) {
   const now = new Date().toISOString();
   const project = state.projects.find(item => item.isCurrent === true);
+  const activeStudio = getStudio(readSettings().activeStudio || "education");
   const job = {
     id: crypto.randomUUID(),
     schemaVersion: 1,
@@ -89,6 +90,8 @@ async function saveCommand(instruction) {
     instruction: instruction.trim(),
     projectId: project?.id || null,
     projectTitle: project?.title || "Tanpa proyek",
+    studioId: activeStudio?.id || null,
+    studioTitle: activeStudio?.title || "Belum dipilih",
     status: "draft",
     statusLabel: "TERSIMPAN · AI BELUM AKTIF",
     createdAt: now,
