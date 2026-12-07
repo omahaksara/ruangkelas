@@ -8,7 +8,8 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 
 - Command Center lokal untuk menyimpan instruksi sebagai pekerjaan.
 - Pembuatan dan pemilihan proyek, termasuk tautan repository GitHub (tautan saja, belum ada akses API).
-- Project Memory: catatan, keputusan, dan referensi yang terikat pada proyek aktif.
+- Project Memory: catatan, keputusan, dan referensi yang terikat pada proyek aktif; catatan dapat diubah atau dihapus.
+- Activity Timeline: jejak proyek untuk pembuatan/pemilihan proyek, pekerjaan, memory, artefak, dan aktivitas backup.
 - Artifact Library: ringkasan teks, hasil kerja, dan tautan sumber per proyek.
 - Penyimpanan IndexedDB dengan database `kelasku-workspace`.
 - Ekspor dan pemulihan cadangan JSON skema v2 dengan validasi dan backup sebelum restore; file backup v1 tetap diterima.
@@ -21,6 +22,7 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 - Belum ada login, Worker, sinkronisasi Drive/Sheets, orkestrator AI, multi-agent, atau otomasi.
 - Pekerjaan yang disimpan belum dieksekusi oleh AI.
 - Memory/artefak belum mendukung unggah lampiran, sinkronisasi cloud, pencarian semantik, atau retrieval ke AI.
+- Timeline adalah riwayat lokal, dibatasi 30 entri terbaru pada tampilan; belum ada audit log tahan manipulasi.
 
 ## Privasi dan isolasi
 
@@ -36,4 +38,4 @@ Gunakan tombol **Ekspor cadangan** secara berkala. Pulihkan hanya file JSON yang
 
 ## Status pengujian
 
-CI sintaks, static shell/core contracts, dan wiring lulus pada commit `bbebf1e`. Browser HP/desktop, migrasi IndexedDB nyata, PWA/offline runtime, dan alur ekspor/pulihkan belum diuji manual. PR #12 masih draft; perubahan belum masuk `main`.
+CI sintaks, static shell/core contracts, dan wiring lulus pada commit `bce6976` (Kelasku run `47811177677`, RuangKelas run `47811177657`). Browser HP/desktop, migrasi IndexedDB nyata, PWA/offline runtime, dan alur ekspor/pulihkan belum diuji manual. PR #12 masih draft; perubahan belum masuk `main`.
