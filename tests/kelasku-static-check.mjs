@@ -88,3 +88,11 @@ assert.ok(videoJs.includes("function undoEdit()") && videoJs.includes("function 
 assert.ok(videoJs.includes("history.limit") && videoJs.includes("structuredClone(state.cues)"), "Edit history must be bounded and snapshot project metadata.");
 assert.ok(videoJs.includes("Array.isArray(x.words)?") && videoJs.includes("Number(w.start)"), "Project restore must preserve validated word timestamps.");
 assert.ok(videoJs.includes("window.addEventListener(\"keydown\""), "Undo and redo keyboard shortcuts must be wired.");
+
+assert.ok(videoHtml.includes('id="timelineCanvas"') && videoHtml.includes('id="overlayLane"') && videoHtml.includes('id="captionLane"'), "Video Studio must expose separate timed graphic and subtitle lanes.");
+for (const feature of ["function renderTimeline()", "function snapTimeline(value)", "timelineCanvas.addEventListener(\"pointerdown\"", "timelineCanvas.addEventListener(\"pointermove\"", "data-timeline-kind", "clip-resize", "historyRecord();renderTimeline()", "timelineFit", "timelineZoom"]) {
+  assert.ok(videoJs.includes(feature), `Missing timeline editing behavior: ${feature}`);
+}
+assert.ok(videoCss.includes(".timeline-track") && videoCss.includes(".timeline-clip.is-selected") && videoCss.includes(".clip-resize"), "Timeline must style distinct tracks, selected clips, and resize handles.");
+assert.ok(videoJs.includes('replace(/\\\\s+([,.!?])/g,"$1")')===false, "Subtitle punctuation cleanup must not use a literal backslash-s pattern.");
+console.log("Kelasku Video Studio timeline checks passed.");
