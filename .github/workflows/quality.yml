@@ -72,9 +72,13 @@ jobs:
             [creativeJs, 'saveAsset(file,project.projectId)'],
             [creativeJs, 'createSceneIllustration'],
             [videoHtml, 'bgmFile'],
+            [videoHtml, 'bgmAsset'],
+            [videoHtml, 'voiceAsset'],
             [videoHtml, 'voiceFile'],
             [videoHtml, 'bgmVolume'],
             [videoHtml, 'voiceVolume'],
+            [videoJs, 'listAssets(projectId)'],
+            [videoJs, 'readAsset(assetId)'],
             [videoJs, 'createMediaElementSource($("#bgmPlayer"))'],
             [videoJs, 'createMediaElementSource($("#voicePlayer"))'],
             [videoJs, 'state.audioDestination.stream.getAudioTracks()']
