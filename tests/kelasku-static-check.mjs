@@ -15,7 +15,7 @@ assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
-for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "approvalForm", "approvalList", "approvalProject", "approvalTotal", "emptyApprovals", "approvalType", "approvalTitle", "approvalDescription", "approvalImpact", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit"]) {
+for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "approvalForm", "approvalList", "approvalProject", "approvalTotal", "emptyApprovals", "approvalType", "approvalTitle", "approvalDescription", "approvalImpact", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit", "aiSettingsForm", "aiEndpoint", "googleClientId", "googleSignInButton", "aiTestButton", "aiDisconnectButton", "runAIButton", "aiResult"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
 for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio", "renderProjectLibrary", "saveProjectRecord", "data-delete-memory", "data-delete-artifact", "data-edit-memory", "data-edit-artifact", "renderActivityTimeline", "renderApprovalCenter", "createApprovalRequest", "data-approval-action"]) {
@@ -53,6 +53,10 @@ assert.ok(sw.includes("./core/studios.js"), "Service worker must cache imported 
 assert.ok(sw.includes("./core/projects.js"), "Service worker must cache Project Hub validation module for offline launch.");
 assert.ok(sw.includes("./core/approvals.js"), "Service worker must cache Approval Center contracts.");
 assert.ok(sw.includes("./core/ai-runtime.js"), "Service worker must cache the bounded AI runtime.");
+assert.ok(sw.includes("./core/ai-client.js"), "Service worker must cache the AI client module.");
+assert.ok(app.includes("runInstructionWithAI") && app.includes("callAI"), "Command Center must wire authenticated AI execution.");
+assert.ok(app.includes("clearGoogleCredential"), "AI logout must clear the in-memory credential.");
+assert.ok(!app.includes("localStorage.setItem(settingsKey, JSON.stringify({ ...settings, accessToken"), "ID tokens must never be persisted in localStorage.");
 assert.ok(sw.includes("./core/contracts.js"), "Service worker must cache shared contracts for offline launch.");
 assert.ok(sw.includes("shellUrls.has(url.href)"), "Service worker must cache only explicitly listed shell files.");
 assert.ok(sw.includes("if (!shellUrls.has(url.href)) return;"), "Service worker must ignore all non-shell requests.");
