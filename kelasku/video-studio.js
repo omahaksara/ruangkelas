@@ -54,7 +54,7 @@ groupChunks = function(chunks){
   const words=[];
   for(const chunk of chunks||[]){const text=String(chunk.text||"").trim();const ts=chunk.timestamp||chunk.timestamps;if(!text||!Array.isArray(ts)||!Number.isFinite(ts[0]))continue;words.push({text,start:Math.max(0,ts[0]),end:Number.isFinite(ts[1])?Math.max(ts[0]+.04,ts[1]):ts[0]+.35})}
   const grouped=[];let current=[];
-  for(const word of words){current.push(word);if(current.length>=6||/[.!?]$/.test(word.text)){grouped.push({start:current[0].start,end:current[current.length-1].end,text:current.map(x=>x.text).join(" ").replace(/\\s+([,.!?])/g,"$1"),words:current});current=[]}}
+  for(const word of words){current.push(word);if(current.length>=6||/[.!?]$/.test(word.text)){grouped.push({start:current[0].start,end:current[current.length-1].end,text:current.map(x=>x.text).join(" ").replace(/\s+([,.!?])/g,"$1"),words:current});current=[]}}
   if(current.length)grouped.push({start:current[0].start,end:current[current.length-1].end,text:current.map(x=>x.text).join(" "),words:current});
   return grouped;
 };
