@@ -7,7 +7,9 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 ## Yang tersedia pada fase ini
 
 - Command Center lokal untuk menyimpan instruksi sebagai pekerjaan.
-- Pembuatan dan pemilihan proyek, termasuk tautan repository GitHub (tautan saja, belum ada akses API).\n- Project Memory: catatan, keputusan, dan referensi yang terikat pada proyek aktif.\n- Artifact Library: ringkasan teks, hasil kerja, dan tautan sumber per proyek.
+- Pembuatan dan pemilihan proyek, termasuk tautan repository GitHub (tautan saja, belum ada akses API).
+- Project Memory: catatan, keputusan, dan referensi yang terikat pada proyek aktif.
+- Artifact Library: ringkasan teks, hasil kerja, dan tautan sumber per proyek.
 - Penyimpanan IndexedDB dengan database `kelasku-workspace`.
 - Ekspor dan pemulihan cadangan JSON skema v2 dengan validasi dan backup sebelum restore; file backup v1 tetap diterima.
 - PWA shell dan cache aset statis.
@@ -17,7 +19,8 @@ Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di
 
 - Belum ada panggilan Gemini/GPT/Claude.
 - Belum ada login, Worker, sinkronisasi Drive/Sheets, orkestrator AI, multi-agent, atau otomasi.
-- Pekerjaan yang disimpan belum dieksekusi oleh AI.\n- Memory/artefak belum mendukung unggah lampiran, sinkronisasi cloud, pencarian semantik, atau retrieval ke AI.
+- Pekerjaan yang disimpan belum dieksekusi oleh AI.
+- Memory/artefak belum mendukung unggah lampiran, sinkronisasi cloud, pencarian semantik, atau retrieval ke AI.
 
 ## Privasi dan isolasi
 
