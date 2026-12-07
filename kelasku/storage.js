@@ -9,6 +9,18 @@ function requestResult(request) {
   });
 }
 
+function transactionDone(tx, failureMessage) {
+  return new Promise((resolve, reject) => {
+    tx.addEventListener("complete", resolve, { once: true });
+    tx.addEventListener("error", () => reject(tx.error || new Error(failureMessage)), { once: true });
+    tx.addEventListener("abort", () => reject(tx.error || new Error(failureMessage)), { once: true });
+  });
+}
+
+function assertStore(storeName) {
+  if (!STORES.includes(storeName)) throw new Error("Jenis penyimpanan tidak dikenal.");
+}
+
 let databasePromise;
 export function openDatabase() {
   if (!("indexedDB" in globalThis)) return Promise.reject(new Error("Browser ini tidak mendukung IndexedDB."));
@@ -34,36 +46,45 @@ export function openDatabase() {
 }
 
 export async function getAll(storeName) {
+  assertStore(storeName);
   const db = await openDatabase();
   const tx = db.transaction(storeName, "readonly");
-  return requestResult(tx.objectStore(storeName).getAll());
+  const done = transactionDone(tx, "Pembacaan database gagal.");
+  const result = await Promise.all([requestResult(tx.objectStore(storeName).getAll()), done]);
+  return result[0];
 }
 
 export async function putRecord(storeName, record) {
+  assertStore(storeName);
   const db = await openDatabase();
   const tx = db.transaction(storeName, "readwrite");
-  const result = await requestResult(tx.objectStore(storeName).put(record));
-  await new Promise((resolve, reject) => {
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error || new Error("Penyimpanan gagal."));
-    tx.onabort = () => reject(tx.error || new Error("Penyimpanan dibatalkan."));
-  });
-  return result;
+  const done = transactionDone(tx, "Penyimpanan gagal.");
+  const result = await Promise.all([requestResult(tx.objectStore(storeName).put(record)), done]);
+  return result[0];
 }
 
 export async function replaceAll(data) {
+  if (!data || typeof data !== "object") throw new Error("Data pemulihan tidak valid.");
+  for (const storeName of STORES) {
+    if (!Array.isArray(data[storeName])) throw new Error("Data pemulihan tidak lengkap: " + storeName);
+    const ids = new Set();
+    for (const record of data[storeName]) {
+      if (!record || typeof record !== "object" || typeof record.id !== "string" || !record.id.trim() || ids.has(record.id)) {
+        throw new Error("Ada data atau ID ganda yang tidak valid pada " + storeName);
+      }
+      ids.add(record.id);
+    }
+  }
+
   const db = await openDatabase();
   const tx = db.transaction(STORES, "readwrite");
+  const done = transactionDone(tx, "Pemulihan gagal.");
   for (const storeName of STORES) {
     const store = tx.objectStore(storeName);
     store.clear();
-    for (const record of data[storeName] || []) store.put(record);
+    for (const record of data[storeName]) store.put(record);
   }
-  return new Promise((resolve, reject) => {
-    tx.oncomplete = resolve;
-    tx.onerror = () => reject(tx.error || new Error("Pemulihan gagal."));
-    tx.onabort = () => reject(tx.error || new Error("Pemulihan dibatalkan."));
-  });
+  await done;
 }
 
 export async function addActivity(action, detail = "") {
