@@ -15,7 +15,7 @@ assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
-for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository"]) {
+for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
 for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio"]) {
@@ -24,6 +24,8 @@ for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateB
 assert.ok(app.includes("./core/studios.js"), "Workspace UI must consume the central studio registry.");
 assert.ok(app.includes("./core/projects.js"), "Project Hub must use the repository URL policy.");
 assert.ok(app.includes("setCurrentProject"), "Active project selection must use the atomic storage operation.");
+assert.ok(app.includes("transitionJob"), "Job queue controls must use the validated lifecycle state machine.");
+assert.ok(app.includes("data-job-action"), "Job queue controls must be wired to the job list.");
 assert.ok(app.includes("project.repositoryUrl"), "Project cards must display the linked repository.");
 assert.ok(app.includes("activeStudio"), "Selected studio must persist as workspace context.");
 assert.ok(app.includes("studioId: activeStudio?.id"), "New jobs must retain their originating studio context.");
