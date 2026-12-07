@@ -1,6 +1,6 @@
 const DB_NAME = "kelasku-workspace";
-const DB_VERSION = 1;
-const STORES = ["projects", "jobs", "activity"];
+const DB_VERSION = 2;
+const STORES = ["projects", "jobs", "activity", "memory", "artifacts"];
 
 function requestResult(request) {
   return new Promise((resolve, reject) => {
@@ -87,7 +87,7 @@ export async function replaceAll(data) {
   await done;
 }
 
-export async function addActivity(action, detail = "") {
+export async function deleteRecord(storeName, id) {\n  assertStore(storeName);\n  const db = await openDatabase();\n  const tx = db.transaction(storeName, "readwrite");\n  const done = transactionDone(tx, "Penghapusan gagal.");\n  tx.objectStore(storeName).delete(id);\n  await done;\n}\n\nexport async function addActivity(action, detail = "") {
   return putRecord("activity", {
     id: crypto.randomUUID(),
     action,
