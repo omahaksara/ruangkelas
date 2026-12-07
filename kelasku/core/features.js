@@ -24,7 +24,7 @@ export const FEATURE_REGISTRY = [
   { id:"voice.arboBrowser", group:"voice", title:"ArboTTS browser terintegrasi", description:"Integrasi model langsung di Kelasku belum dipasang.", enabled:false, availability:"model-missing", mode:"browser-local", privacy:"local" },
   { id:"voice.larasLocal", group:"voice", title:"Laras TTS lokal", description:"Memerlukan worker lokal dan model suara.", enabled:false, availability:"not-installed", mode:"local-worker", privacy:"local" },
   { id:"voice.manualImport", group:"voice", title:"Impor audio / narasi", description:"Belum ada panel impor audio terpisah.", enabled:false, availability:"not-installed", mode:"manual", privacy:"local" },
-  { id:"audio.mixer", group:"voice", title:"Audio Mixer", description:"Studio mixer belum terintegrasi.", enabled:false, availability:"not-installed", mode:"browser-local", privacy:"local" },
+  { id:"audio.mixer", group:"voice", title:"Audio Mixer Video Studio", description:"Satu track musik latar dan satu track voice-over, sinkron dan tercampur saat ekspor WebM.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
   { id:"image.uploadAssets", group:"image", title:"Perpustakaan aset media", description:"Impor dan simpan gambar, audio, serta video di IndexedDB lokal.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
   { id:"image.svgIllustrations", group:"image", title:"Ilustrasi SVG bawaan", description:"Membuat ilustrasi SVG orisinal dari template bawaan, tanpa layanan eksternal.", enabled:true, availability:"available", mode:"browser-local", privacy:"local" },
   { id:"image.localGeneration", group:"image", title:"Generasi gambar lokal", description:"Model generatif belum dipasang.", enabled:false, availability:"model-missing", mode:"browser-local", privacy:"local" },
@@ -35,7 +35,7 @@ export const FEATURE_REGISTRY = [
 
 const PRESETS = {
   minimal: ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","voice.manualImport","image.uploadAssets"],
-  "local-only": ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","voice.manualImport","image.uploadAssets","image.svgIllustrations"],
+  "local-only": ["ai.localTemplates","video.editor","video.exportWebM","creative.projectWorkbench","creative.storyboardBuilder","audio.mixer","voice.manualImport","image.uploadAssets","image.svgIllustrations"],
   balanced: ["ai.localTemplates","video.editor","video.exportWebM","voice.manualImport","image.uploadAssets","image.svgIllustrations","video.autoTranscription"],
   full: FEATURE_REGISTRY.map(item => item.id)
 };
