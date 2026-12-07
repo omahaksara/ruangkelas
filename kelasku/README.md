@@ -50,3 +50,10 @@ CI sintaks, static shell/core contracts, dan wiring lulus pada commit `bce6976` 
 - Semua agen masih berstatus `catalog_only`; belum ada multi-agent aktif, delegasi, worker persisten, atau pekerjaan otomatis.
 - Agen tidak dapat menyetujui tindakan sendiri atau memberi izin. Tindakan sensitif tetap menjadi keputusan pemilik.
 - Skill hanya metadata, tidak memuat kode eksekusi, token, secret, atau endpoint eksternal.
+
+
+## Organisasi dan penugasan lokal
+
+Kelasku menampilkan ruang kendali organisasi AI, daftar agen/divisi, dan metrik pekerjaan. Setiap pekerjaan baru memperoleh assignment (PIC spesialis + auditor) dan run lokal dengan tiga langkah: koordinasi CEO, produksi spesialis, pemeriksaan auditor. Status run dan langkah disimpan sebagai bagian dari record pekerjaan di IndexedDB. Ini belum menjalankan delegasi otonom, antrean server, atau worker latar belakang.
+
+Tampilan baru memakai tema gelap biru-hijau dengan panel organisasi responsif untuk layar ponsel. Service worker shell cache v7 mencakup modul orchestration.
