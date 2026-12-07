@@ -52,6 +52,7 @@ assert.ok(sw.includes("SHELL_FILES"));
 assert.ok(sw.includes("./core/studios.js"), "Service worker must cache imported studio registry for offline launch.");
 assert.ok(sw.includes("./core/projects.js"), "Service worker must cache Project Hub validation module for offline launch.");
 assert.ok(sw.includes("./core/approvals.js"), "Service worker must cache Approval Center contracts.");
+assert.ok(sw.includes("./core/ai-runtime.js"), "Service worker must cache the bounded AI runtime.");
 assert.ok(sw.includes("./core/contracts.js"), "Service worker must cache shared contracts for offline launch.");
 assert.ok(sw.includes("shellUrls.has(url.href)"), "Service worker must cache only explicitly listed shell files.");
 assert.ok(sw.includes("if (!shellUrls.has(url.href)) return;"), "Service worker must ignore all non-shell requests.");
