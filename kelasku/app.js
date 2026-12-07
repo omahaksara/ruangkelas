@@ -1,5 +1,6 @@
 import { getAll, putRecord, addActivity, replaceAll, setCurrentProject, STORE_NAMES } from "./storage.js";
 import { normalizeRepositoryUrl } from "./core/projects.js";
+import { transitionJob } from "./core/contracts.js";
 import { STUDIOS, getStudio } from "./core/studios.js";
 
 const $ = (selector) => document.querySelector(selector);
@@ -44,14 +45,27 @@ function render() {
   $("#emptyProjects").hidden = projects.length > 0;
   $("#projectTotal").textContent = String(projects.length);
   $("#jobTotal").textContent = String(state.jobs.length);
+  $("#queuedTotal").textContent = String(state.jobs.filter(job => job.status === "queued").length);
 
-  const jobs = [...state.jobs].sort((a,b) => b.createdAt.localeCompare(a.createdAt)).slice(0,8);
-  $("#jobList").innerHTML = jobs.map(job => `
+  const jobs = [...state.jobs].sort((a,b) => Number(b.status === "queued") - Number(a.status === "queued") || b.createdAt.localeCompare(a.createdAt)).slice(0,12);
+  $("#jobList").innerHTML = jobs.map(job => {
+    const actions = job.status === "draft"
+      ? `<button type="button" data-job-id="${escapeHTML(job.id)}" data-job-action="queue">Masukkan antrean</button><button type="button" data-job-id="${escapeHTML(job.id)}" data-job-action="cancel">Batalkan</button>`
+      : job.status === "queued"
+        ? `<button type="button" data-job-id="${escapeHTML(job.id)}" data-job-action="cancel">Batalkan</button>`
+        : job.status === "paused"
+          ? `<button type="button" data-job-id="${escapeHTML(job.id)}" data-job-action="resume">Lanjutkan antrean</button><button type="button" data-job-id="${escapeHTML(job.id)}" data-job-action="cancel">Batalkan</button>`
+          : job.status === "failed"
+            ? `<button type="button" data-job-id="${escapeHTML(job.id)}" data-job-action="retry">Ulangi antrean</button>`
+            : "";
+    return `
     <article class="job-item">
       <div class="job-top"><strong>${escapeHTML(job.title)}</strong><span class="job-state">${escapeHTML(job.statusLabel)}</span></div>
       <p>${escapeHTML(job.instruction)}</p>
       <div class="job-meta">${escapeHTML(job.projectTitle || "Tanpa proyek")} · ${escapeHTML(job.studioTitle || "Studio belum dipilih")} · ${safeDate(job.createdAt)}</div>
-    </article>`).join("");
+      ${actions ? `<div class="job-actions">${actions}</div>` : ""}
+    </article>`;
+  }).join("");
   $("#emptyJobs").hidden = jobs.length > 0;
   renderStudios();
 }
@@ -166,6 +180,23 @@ Ekspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) retur
   await refresh();
   notify("Cadangan dipulihkan. Data RuangKelas lama tidak disentuh.");
 }
+
+$("#jobList").addEventListener("click", async event => {
+  const button = event.target.closest("[data-job-action]");
+  if (!button) return;
+  const job = state.jobs.find(item => item.id === button.dataset.jobId);
+  if (!job) return;
+  const action = button.dataset.jobAction;
+  const nextStatus = action === "cancel" ? "cancelled" : "queued";
+  const labels = { queued: "DALAM ANTREAN · AI BELUM AKTIF", cancelled: "DIBATALKAN" };
+  try {
+    const updated = { ...transitionJob(job, nextStatus), statusLabel: labels[nextStatus] };
+    await putRecord("jobs", updated);
+    await addActivity("job.status_changed", `${job.id}:${nextStatus}`);
+    await refresh();
+    notify(nextStatus === "queued" ? "Pekerjaan masuk antrean lokal. Belum ada AI yang dijalankan." : "Pekerjaan dibatalkan.");
+  } catch (error) { notify(error.message); }
+});
 
 $("#studioList").addEventListener("click", event => {
   const button = event.target.closest("[data-studio]");
