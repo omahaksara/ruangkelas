@@ -23,3 +23,6 @@ No third-party application source code was copied into this first implementation
 - Word-level timing quality and language accuracy must be reviewed by the user before publication.
 - There is no multi-track video/audio timeline, silence removal, b-roll search, beat sync, or autonomous editing agent yet.
 - Test automation verifies source wiring and syntax; it does not replace real-device media tests.
+
+
+Bahasa manual dikirim sebagai nama bahasa Whisper (`indonesian` atau `english`); mode deteksi otomatis tidak mengirim parameter bahasa. Pastikan pengguna mengoreksi hasil, terutama nama orang, istilah lokal, dan dialek.
