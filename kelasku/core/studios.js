@@ -1,0 +1,11 @@
+export const STUDIOS = Object.freeze([
+  {id:"education",title:"Studio Pendidikan",description:"RPP, modul ajar, CP/TP, absensi, penilaian, jurnal dan rapor.",status:"experimental",icon:"graduation-cap",dataBoundary:"restricted"},
+  {id:"writing",title:"Studio Penulisan",description:"Kerangka, naskah, penyuntingan dan dokumen.",status:"planned",icon:"pen-line",dataBoundary:"internal"},
+  {id:"research",title:"Studio Riset",description:"Sumber, catatan bukti, analisis dan sintesis.",status:"planned",icon:"search",dataBoundary:"internal"},
+  {id:"development",title:"Studio Pengembangan",description:"Repo, kode, audit, pengujian dan perubahan terkontrol.",status:"planned",icon:"code",dataBoundary:"confidential"},
+  {id:"content",title:"Studio Konten",description:"Naskah dan alur produksi Belajar Santuy.",status:"planned",icon:"clapperboard",dataBoundary:"internal"},
+  {id:"business",title:"Studio Bisnis",description:"Operasional Omah Aksara dan alur kerja klien.",status:"planned",icon:"briefcase-business",dataBoundary:"confidential"},
+  {id:"knowledge",title:"Memori & Arsip",description:"Referensi, dokumen, artefak dan riwayat proyek.",status:"foundation",icon:"library",dataBoundary:"mixed"}
+]);
+export const STUDIO_STATUS = Object.freeze(["planned","experimental","ready","paused","deprecated"]);
+export function getStudio(studioId){return STUDIOS.find(studio=>studio.id===studioId)||null;}
