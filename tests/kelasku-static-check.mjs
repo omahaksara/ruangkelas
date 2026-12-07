@@ -15,10 +15,10 @@ assert.equal(manifest.start_url, "./");
 assert.equal(manifest.scope, "./");
 assert.ok(html.includes('type="module" src="./app.js"'));
 assert.ok(html.includes('rel="manifest" href="./manifest.json"'));
-for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit"]) {
+for (const id of ["commandForm", "projectForm", "projectList", "jobList", "exportButton", "importButton", "importFile", "studioList", "studioNotice", "projectRepository", "queuedTotal", "memoryForm", "artifactForm", "memoryList", "artifactList", "libraryProject", "activityTimeline", "approvalForm", "approvalList", "approvalProject", "approvalTotal", "emptyApprovals", "approvalType", "approvalTitle", "approvalDescription", "approvalImpact", "activityProject", "timelineTotal", "emptyTimeline", "memoryEditId", "artifactEditId", "memorySubmit", "artifactSubmit"]) {
   assert.ok(html.includes(`id="${id}"`), `Missing UI element: ${id}`);
 }
-for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio", "renderProjectLibrary", "saveProjectRecord", "data-delete-memory", "data-delete-artifact", "data-edit-memory", "data-edit-artifact", "renderActivityTimeline"]) {
+for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateBackup", "downloadBlob", "renderStudios", "data-studio", "renderProjectLibrary", "saveProjectRecord", "data-delete-memory", "data-delete-artifact", "data-edit-memory", "data-edit-artifact", "renderActivityTimeline", "renderApprovalCenter", "createApprovalRequest", "data-approval-action"]) {
   assert.ok(app.includes(feature), `Missing feature: ${feature}`);
 }
 assert.ok(app.includes("./core/studios.js"), "Workspace UI must consume the central studio registry.");
@@ -30,7 +30,7 @@ assert.ok(app.includes("project.repositoryUrl"), "Project cards must display the
 assert.ok(app.includes("activeStudio"), "Selected studio must persist as workspace context.");
 assert.ok(app.includes("studioId: activeStudio?.id"), "New jobs must retain their originating studio context.");
 assert.ok(app.includes("ids.has(item.id)"), "Backup restore must reject duplicate record IDs.");
-assert.ok(app.includes("[1, 2].includes(data.schemaVersion)"), "Backup restore must remain compatible with v1 exports.");
+assert.ok(app.includes("[1, 2, 3].includes(data.schemaVersion)"), "Backup restore must accept v1, v2 and v3 exports.");
 assert.ok(app.includes("normalized[name] = []"), "Legacy v1 backups must initialize new stores without losing old data.");
 assert.ok(app.includes("projectId === project?.id"), "Memory and artifacts must be filtered to the active project.");
 assert.ok(app.includes("state.activity = await getAll(\"activity\")"), "Timeline must load activity records from IndexedDB.");
@@ -38,11 +38,11 @@ assert.ok(app.includes("item.projectId === project.id"), "Project timeline must 
 assert.ok(app.includes("memory.updated") && app.includes("artifact.updated"), "Editing library records must create timeline events.");
 assert.ok(app.includes("await addActivity(\"project.selected\""), "Project switching must be recorded in the timeline.");
 assert.ok(storage.includes("projectId: typeof projectId === \"string\""), "Activity events must support explicit project association.");
-assert.ok(app.includes("schemaVersion: 2, exportedAt:"), "New backups must include the expanded v2 schema.");
+assert.ok(app.includes("schemaVersion: 3, exportedAt:"), "New backups must include the v3 approval store.");
 assert.ok(app.includes("window.setTimeout(() => URL.revokeObjectURL(url), 1500)"), "Downloads must not revoke their object URL immediately.");
 assert.ok(storage.includes('"kelasku-workspace"'));
-assert.ok(storage.includes('["projects", "jobs", "activity", "memory", "artifacts"]'));
-assert.ok(storage.includes("const DB_VERSION = 2"), "IndexedDB must migrate existing v1 databases without recreating them.");
+assert.ok(storage.includes('["projects", "jobs", "activity", "memory", "artifacts", "approvals"]'));
+assert.ok(storage.includes("const DB_VERSION = 3"), "IndexedDB must migrate existing v1 databases without recreating them.");
 assert.ok(storage.includes("export async function deleteRecord"), "Memory and artifact records need a scoped deletion operation.");
 assert.ok(storage.includes("function transactionDone"), "IndexedDB completion handlers must be registered before requests.");
 assert.ok(storage.includes("await Promise.all([requestResult"), "Reads and writes must wait for transaction completion.");
@@ -51,6 +51,7 @@ assert.ok(!storage.includes("ruangkelas-"), "Kelasku storage adapter must not ac
 assert.ok(sw.includes("SHELL_FILES"));
 assert.ok(sw.includes("./core/studios.js"), "Service worker must cache imported studio registry for offline launch.");
 assert.ok(sw.includes("./core/projects.js"), "Service worker must cache Project Hub validation module for offline launch.");
+assert.ok(sw.includes("./core/approvals.js"), "Service worker must cache Approval Center contracts.");
 assert.ok(sw.includes("./core/contracts.js"), "Service worker must cache shared contracts for offline launch.");
 assert.ok(sw.includes("shellUrls.has(url.href)"), "Service worker must cache only explicitly listed shell files.");
 assert.ok(sw.includes("if (!shellUrls.has(url.href)) return;"), "Service worker must ignore all non-shell requests.");
