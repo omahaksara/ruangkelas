@@ -23,6 +23,7 @@ for (const feature of ["saveCommand", "exportBackup", "importBackup", "validateB
 }
 assert.ok(app.includes("./core/studios.js"), "Workspace UI must consume the central studio registry.");
 assert.ok(app.includes("activeStudio"), "Selected studio must persist as workspace context.");
+assert.ok(app.includes("studioId: activeStudio?.id"), "New jobs must retain their originating studio context.");
 assert.ok(app.includes("ids.has(item.id)"), "Backup restore must reject duplicate record IDs.");
 assert.ok(app.includes("window.setTimeout(() => URL.revokeObjectURL(url), 1500)"), "Downloads must not revoke their object URL immediately.");
 assert.ok(storage.includes('"kelasku-workspace"'));
