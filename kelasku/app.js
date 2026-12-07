@@ -1,4 +1,5 @@
 import { getAll, putRecord, addActivity, replaceAll, STORE_NAMES } from "./storage.js";
+import { STUDIOS } from "./core/studios.js";
 
 const $ = (selector) => document.querySelector(selector);
 const state = { projects: [], jobs: [], deferredInstall: null };
@@ -127,7 +128,11 @@ async function importBackup(file) {
   const payload = JSON.parse(await file.text());
   const data = validateBackup(payload);
   const counts = STORE_NAMES.map(name => `${data[name].length} ${name}`).join(", ");
-  if (!confirm(`Pulihkan cadangan ini? Data Kelasku yang sekarang akan diganti.\n\nIsi cadangan: ${counts}\n\nEkspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) return;
+  if (!confirm(`Pulihkan cadangan ini? Data Kelasku yang sekarang akan diganti.
+
+Isi cadangan: ${counts}
+
+Ekspor cadangan kondisi sekarang terlebih dahulu jika masih diperlukan.`)) return;
   const current = {};
   for (const name of STORE_NAMES) current[name] = await getAll(name);
   const safety = { app: "kelasku", schemaVersion: 1, exportedAt: new Date().toISOString(), data: current };
@@ -138,6 +143,16 @@ async function importBackup(file) {
   await refresh();
   notify("Cadangan dipulihkan. Data RuangKelas lama tidak disentuh.");
 }
+
+$("#studioList").addEventListener("click", event => {
+  const button = event.target.closest("[data-studio]");
+  if (!button) return;
+  const studio = STUDIOS.find(item => item.id === button.dataset.studio);
+  if (!studio) return;
+  const settings = readSettings();
+  localStorage.setItem(settingsKey, JSON.stringify({ ...settings, activeStudio: studio.id }));
+  renderStudios();
+});
 
 $("#commandForm").addEventListener("submit", async event => {
   event.preventDefault();
