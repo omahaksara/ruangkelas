@@ -63,7 +63,35 @@
         <p id="studioNotice" class="studio-notice" role="status">Pilih studio untuk menetapkannya sebagai konteks kerja aktif. Ini belum menjalankan AI.</p>
       </section>
 
-      <section class="panel activity-panel">
+
+      <section class="panel library-panel">
+        <div class="section-heading"><div><p class="eyebrow">PROJECT MEMORY</p><h2>Ingatan & perpustakaan kerja</h2></div><span class="microcopy" id="libraryProject">Pilih proyek aktif terlebih dahulu</span></div>
+        <p class="library-intro">Catatan dan hasil kerja disimpan terpisah per proyek. Belum ada pencarian lintas proyek atau pengiriman ke AI.</p>
+        <div class="library-grid">
+          <div class="library-column">
+            <h3>Ingatan proyek</h3>
+            <form id="memoryForm" class="library-form">
+              <label for="memoryKind">Jenis catatan</label><select id="memoryKind"><option value="note">Catatan penting</option><option value="decision">Keputusan proyek</option><option value="reference">Referensi / konteks</option></select>
+              <label for="memoryTitle">Judul</label><input id="memoryTitle" maxlength="120" required placeholder="Contoh: Arah desain Kelasku">
+              <label for="memoryContent">Isi catatan</label><textarea id="memoryContent" rows="3" maxlength="12000" required placeholder="Tulis informasi yang perlu dipertahankan..."></textarea>
+              <button class="button button-primary" type="submit">Simpan ingatan</button>
+            </form>
+            <div id="memoryList" class="library-list"></div><p id="emptyMemory" class="empty-state">Belum ada ingatan untuk proyek ini.</p>
+          </div>
+          <div class="library-column">
+            <h3>Artefak & hasil kerja</h3>
+            <form id="artifactForm" class="library-form">
+              <label for="artifactType">Jenis artefak</label><select id="artifactType"><option value="document">Dokumen / hasil kerja</option><option value="link">Tautan sumber</option><option value="output">Output / catatan hasil</option></select>
+              <label for="artifactTitle">Judul</label><input id="artifactTitle" maxlength="120" required placeholder="Contoh: Brief arsitektur">
+              <label for="artifactContent">Ringkasan / isi</label><textarea id="artifactContent" rows="3" maxlength="20000" required placeholder="Simpan isi teks atau ringkasan hasil kerja..."></textarea>
+              <label for="artifactSource">URL sumber (opsional)</label><input id="artifactSource" type="url" maxlength="1000" placeholder="https://...">
+              <button class="button button-primary" type="submit">Simpan artefak</button>
+            </form>
+            <div id="artifactList" class="library-list"></div><p id="emptyArtifacts" class="empty-state">Belum ada artefak untuk proyek ini.</p>
+          </div>
+        </div>
+      </section>
+\n      <section class="panel activity-panel">
         <div class="section-heading"><div><p class="eyebrow">RECENT WORK</p><h2>Pekerjaan terbaru</h2></div><span class="microcopy">Tersimpan di perangkat ini</span></div>
         <div id="jobList" class="job-list"></div>
         <p id="emptyJobs" class="empty-state">Belum ada pekerjaan tersimpan.</p>
