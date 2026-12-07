@@ -25,7 +25,10 @@ jobs:
       - name: Check ES module syntax
         run: |
           node --input-type=module --check < kelasku/app.js
-          node --input-type=module --check < kelasku/storage.js\n          node --input-type=module --check < kelasku/core/contracts.js\n          node --input-type=module --check < kelasku/core/providers.js\n          node --input-type=module --check < kelasku/core/studios.js
+          node --input-type=module --check < kelasku/storage.js
+          node --input-type=module --check < kelasku/core/contracts.js
+          node --input-type=module --check < kelasku/core/providers.js
+          node --input-type=module --check < kelasku/core/studios.js
           node --check kelasku/service-worker.js
       - name: Check manifest JSON
         run: node -e "JSON.parse(require('node:fs').readFileSync('kelasku/manifest.json', 'utf8'))"
