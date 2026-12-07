@@ -296,7 +296,7 @@ async function runInstructionWithAI(instruction) {
     const output = result.outputs.map(item => item.output).join("\n\n");
     let completedRun = transitionRun(running.run, "reviewing");
     completedRun = setRunStep(completedRun, completedRun.steps[1].id, "succeeded");
-    completedRun = setRunStep(completedRun, completedRun.steps[2].id, "succeeded");
+    completedRun = setRunStep(completedRun, completedRun.steps[2].id, "skipped");
     completedRun = transitionRun(completedRun, "succeeded");
     const succeeded = transitionJob(running, "succeeded");
     succeeded.run = completedRun;
