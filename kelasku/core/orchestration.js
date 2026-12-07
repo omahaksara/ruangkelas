@@ -1,7 +1,7 @@
 import {BUILTIN_AGENTS,getAgent} from "./agents.js";
 const SPECIALIST_BY_STUDIO=Object.freeze({education:"agent.education",research:"agent.research",writing:"agent.editor",content:"agent.editor",development:"agent.engineering",business:"agent.business",knowledge:"agent.librarian"});
-export const RUN_STATES=Object.freeze(["queued","planning","running","reviewing","succeeded","failed","cancelled"]);
-const RUN_TRANSITIONS=Object.freeze({queued:["planning","cancelled"],planning:["running","failed","cancelled"],running:["reviewing","failed","cancelled"],reviewing:["succeeded","failed","cancelled"],succeeded:[],failed:["queued"],cancelled:[]});
+export const RUN_STATES=Object.freeze(["draft","queued","planning","running","reviewing","succeeded","failed","cancelled"]);
+const RUN_TRANSITIONS=Object.freeze({draft:["queued","cancelled"],queued:["planning","cancelled"],planning:["running","failed","cancelled"],running:["reviewing","failed","cancelled"],reviewing:["succeeded","failed","cancelled"],succeeded:[],failed:["queued"],cancelled:[]});
 export function assignWork(job){
  if(!job||typeof job.id!=="string"||!job.id) throw new TypeError("Pekerjaan tidak valid.");
  const specialistId=SPECIALIST_BY_STUDIO[job.studioId]||"agent.ceo";
@@ -10,7 +10,7 @@ export function assignWork(job){
 }
 export function createWorkRun(job,now=new Date().toISOString()){
  if(!job||typeof job.id!=="string"||!job.id) throw new TypeError("Pekerjaan tidak valid.");
- return {id:"run-"+job.id,jobId:job.id,attempt:1,status:"queued",createdAt:now,updatedAt:now,steps:[
+ return {id:"run-"+job.id,jobId:job.id,attempt:1,status:"draft",createdAt:now,updatedAt:now,steps:[
  {id:"step-"+job.id+"-1",kind:"coordination",agentId:"agent.ceo",label:"CEO menyusun mandat",status:"pending"},
  {id:"step-"+job.id+"-2",kind:"production",agentId:SPECIALIST_BY_STUDIO[job.studioId]||"agent.ceo",label:"Spesialis mengerjakan tugas",status:"pending"},
  {id:"step-"+job.id+"-3",kind:"quality_review",agentId:"agent.auditor",label:"Auditor memeriksa hasil",status:"pending"}
