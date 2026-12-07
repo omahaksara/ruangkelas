@@ -101,6 +101,7 @@ function undoEdit(){if(!history.undo.length)return;history.redo.push(history.las
 function redoEdit(){if(!history.redo.length)return;history.undo.push(history.last);applyHistorySnapshot(history.redo.pop());setStatus("Perubahan dipulihkan kembali.");}
 const updateListsWithHistory=updateLists;
 updateLists=function(){updateListsWithHistory();historyRecord()};
+["#aspect","#captionStyle","#captionSize","#captionPosition"].forEach(selector=>$(selector).addEventListener("change",historyRecord));
 $("#undoEdit").addEventListener("click",undoEdit);
 $("#redoEdit").addEventListener("click",redoEdit);
 window.addEventListener("keydown",e=>{
