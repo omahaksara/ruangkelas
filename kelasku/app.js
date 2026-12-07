@@ -157,7 +157,10 @@ $("#projectList").addEventListener("click", async event => {
   const project = state.projects.find(item => item.id === button.dataset.project);
   if (!project) return;
   try {
-    await putRecord("projects", { ...project, status: "active", updatedAt: new Date().toISOString() });
+    for (const existing of state.projects) {
+      if (existing.id !== project.id && existing.isCurrent) await putRecord("projects", { ...existing, isCurrent: false });
+    }
+    await putRecord("projects", { ...project, isCurrent: true, updatedAt: new Date().toISOString() });
     notify("Proyek aktif: " + project.title);
     await refresh();
   } catch (error) { notify(error.message); }
