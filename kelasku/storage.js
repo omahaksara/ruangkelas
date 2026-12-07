@@ -1,6 +1,6 @@
 const DB_NAME = "kelasku-workspace";
-const DB_VERSION = 2;
-const STORES = ["projects", "jobs", "activity", "memory", "artifacts"];
+const DB_VERSION = 3;
+const STORES = ["projects", "jobs", "activity", "memory", "artifacts", "approvals"];
 
 function requestResult(request) {
   return new Promise((resolve, reject) => {
