@@ -7,6 +7,7 @@ import { createTaskPlan, runTaskPlan } from "./core/ai-runtime.js";
 import { mountGoogleSignIn, clearGoogleCredential, callAI, hasGoogleCredential, validateWorkerEndpoint } from "./core/ai-client.js";
 import { BUILTIN_AGENTS } from "./core/agents.js";
 import { assignWork, createWorkRun, transitionRun, setRunStep } from "./core/orchestration.js";
+import { FEATURE_REGISTRY, FEATURE_GROUPS, readFeatureSettings, writeFeatureSettings, setFeatureEnabled, applyFeaturePreset, isFeatureEnabled } from "./core/features.js";
 
 const $ = (selector) => document.querySelector(selector);
 const state = { projects: [], jobs: [], memory: [], artifacts: [], approvals: [], activity: [], deferredInstall: null, aiBusy: false };
@@ -56,6 +57,7 @@ function render() {
   $("#jobTotal").textContent = String(state.jobs.length);
   $("#queuedTotal").textContent = String(state.jobs.filter(job => job.status === "queued").length);
   renderTeam();
+  renderFeatureCenter();
 
   const jobs = [...state.jobs].sort((a,b) => Number(b.status === "queued") - Number(a.status === "queued") || b.createdAt.localeCompare(a.createdAt)).slice(0,12);
   $("#jobList").innerHTML = jobs.map(job => {
@@ -84,6 +86,52 @@ function render() {
   renderProjectLibrary();
   renderApprovalCenter();
   renderActivityTimeline();
+}
+
+
+function featureStatus(feature, enabled) {
+  if (["not-installed","model-missing","unsupported"].includes(feature.availability)) return "Belum tersedia";
+  if (feature.availability === "experimental") return "Eksperimental · uji perangkat";
+  if (feature.availability === "needs-connection") return enabled ? "Aktif · perlu koneksi" : "Perlu koneksi";
+  return enabled ? "Aktif · lokal" : "Nonaktif";
+}
+function renderFeatureCenter() {
+  const settings = readFeatureSettings();
+  const search = ($("#featureSearch")?.value || "").trim().toLocaleLowerCase("id");
+  const filter = $("#featureFilter")?.value || "all";
+  const enabledCount = FEATURE_REGISTRY.filter(item => isFeatureEnabled(item.id)).length;
+  $("#featureEnabledCount").textContent = enabledCount + " dari " + FEATURE_REGISTRY.length + " fitur diizinkan";
+  $("#featureQuotaSummary").textContent = "Kuota provider: tidak diketahui · tidak ada kuota yang diasumsikan";
+  $("#workMode").value = settings.mode;
+  $("#featurePreset").value = settings.preset === "custom" ? "" : settings.preset;
+  $("#featureGroups").innerHTML = FEATURE_GROUPS.map(group => {
+    const items = FEATURE_REGISTRY.filter(item => item.group === group.id).filter(item => {
+      const enabled = isFeatureEnabled(item.id);
+      if (search && !(item.title + " " + item.description).toLocaleLowerCase("id").includes(search)) return false;
+      if (filter === "active" && !enabled) return false;
+      if (filter === "off" && enabled) return false;
+      if (filter === "unavailable" && !["not-installed","model-missing","unsupported","needs-connection"].includes(item.availability)) return false;
+      if (filter === "experimental" && item.availability !== "experimental") return false;
+      return true;
+    });
+    if (!items.length) return "";
+    return '<section class="feature-group"><h3>'+escapeHTML(group.title)+'</h3><div class="feature-list">'+items.map(item => {
+      const enabled = isFeatureEnabled(item.id);
+      const locked = ["not-installed","model-missing","unsupported"].includes(item.availability);
+      return '<article class="feature-row"><div class="feature-copy"><strong>'+escapeHTML(item.title)+'</strong><p>'+escapeHTML(item.description)+'</p><small>'+escapeHTML(featureStatus(item,enabled))+' · '+(item.privacy === "external" ? "Pemrosesan eksternal" : "Data tetap lokal")+'</small></div><label class="feature-switch"><span class="sr-only">Aktifkan '+escapeHTML(item.title)+'</span><input type="checkbox" data-feature-toggle="'+escapeHTML(item.id)+'" '+(enabled?"checked":"")+' '+(locked?"disabled":"")+'><i></i></label></article>';
+    }).join("")+'</div></section>';
+  }).join("") || '<p class="empty-state">Tidak ada fitur yang cocok dengan filter.</p>';
+  const notes = {
+    manual:"Mode Manual: kamu memilih dan menjalankan setiap langkah. Tidak ada pekerjaan yang berjalan otomatis di latar belakang.",
+    hybrid:"Mode Hybrid: kamu memulai pekerjaan, lalu mengambil alih atau mengoreksi hasil. Fitur lokal yang aktif tetap bisa digunakan.",
+    auto:"Mode Otomatis: preferensi alur otomatis tersimpan. Eksekusi berantai penuh dan worker persisten belum tersedia; Kelasku tidak akan berpura-pura menjalankannya."
+  };
+  $("#featureModeNote").textContent = notes[settings.mode];
+}
+function updateFeatureMode(mode) {
+  const settings = readFeatureSettings();
+  writeFeatureSettings({ ...settings, mode });
+  renderFeatureCenter();
 }
 
 function renderTeam() {
@@ -194,7 +242,7 @@ function renderStudios() {
     <article class="studio-card ${studio.id === activeId ? "is-active" : ""}">
       <div class="studio-card-top"><span class="studio-icon" aria-hidden="true">${studio.id === "education" ? "▤" : studio.id === "writing" ? "✎" : studio.id === "research" ? "⌕" : studio.id === "development" ? "⌘" : studio.id === "content" ? "▶" : studio.id === "business" ? "◇" : "▦"}</span><span class="studio-status">${escapeHTML(studio.status.toUpperCase())}</span></div>
       <strong>${escapeHTML(studio.title)}</strong><p>${escapeHTML(studio.description)}</p>
-      ${studio.id === "video" ? `<a class="studio-action" href="./video-studio.html">Buka Video Studio ↗</a>` : `<button type="button" data-studio="${escapeHTML(studio.id)}">${studio.id === activeId ? "Konteks aktif" : "Gunakan studio"}</button>`}
+      ${studio.id === "video" ? (isFeatureEnabled("video.editor") ? `<a class="studio-action" href="./video-studio.html">Buka Video Studio ↗</a>` : `<span class="studio-locked">Video Studio dinonaktifkan di Pusat Kendali</span>`) : `<button type="button" data-studio="${escapeHTML(studio.id)}">${studio.id === activeId ? "Konteks aktif" : "Gunakan studio"}</button>`}
     </article>`).join("");
   $("#studioNotice").textContent = `Konteks aktif: ${STUDIOS.find(item => item.id === activeId)?.title || "Belum dipilih"}. Pemilihan ini hanya mengatur konteks workspace lokal; belum memanggil AI.`;
 }
@@ -210,8 +258,9 @@ function setAIMessage(message, status = "BELUM TERHUBUNG") {
 }
 function updateAIControls() {
   const connected = hasGoogleCredential();
-  $("#runAIButton").disabled = !connected || state.aiBusy;
-  $("#aiTestButton").disabled = !connected || state.aiBusy;
+  const featureOn = isFeatureEnabled("ai.remoteCommand");
+  $("#runAIButton").disabled = !connected || !featureOn || state.aiBusy;
+  $("#aiTestButton").disabled = !connected || !featureOn || state.aiBusy;
   $("#runAIButton").textContent = state.aiBusy ? "Sedang bekerja..." : "Kirim ke AI";
 }
 async function configureGoogleLogin() {
@@ -256,6 +305,7 @@ async function testAIConnection() {
 }
 async function runInstructionWithAI(instruction) {
   const settings = aiSettings();
+  if (!isFeatureEnabled("ai.remoteCommand")) throw new Error("Perintah AI eksternal sedang dinonaktifkan. Aktifkan di Pusat Kendali Fitur terlebih dahulu.");
   if (!hasGoogleCredential()) throw new Error("Login Google pemilik belum aktif.");
   validateWorkerEndpoint(settings.endpoint);
   const project = state.projects.find(item => item.isCurrent === true);
@@ -561,6 +611,23 @@ $("#aiSettingsForm").addEventListener("submit", async event => {
 });
 $("#aiDisconnectButton").addEventListener("click", () => { clearGoogleCredential(); $("#googleSignInButton").replaceChildren(); setAIMessage("Sesi login di tab ini telah diakhiri.", "KELUAR"); updateAIControls(); });
 $("#aiTestButton").addEventListener("click", () => testAIConnection());
+$("#workMode").addEventListener("change", event => updateFeatureMode(event.target.value));
+$("#featurePreset").addEventListener("change", event => {
+  if (!event.target.value) return;
+  try { applyFeaturePreset(event.target.value); renderFeatureCenter(); updateAIControls(); notify("Preset fitur diterapkan."); }
+  catch (error) { notify(error.message); }
+});
+$("#featureSearch").addEventListener("input", renderFeatureCenter);
+$("#featureFilter").addEventListener("change", renderFeatureCenter);
+$("#featureGroups").addEventListener("change", event => {
+  const input = event.target.closest("[data-feature-toggle]");
+  if (!input) return;
+  try {
+    setFeatureEnabled(input.dataset.featureToggle, input.checked);
+    renderFeatureCenter(); updateAIControls();
+    notify(input.checked ? "Fitur diaktifkan." : "Fitur dinonaktifkan. Data proyek tidak dihapus.");
+  } catch (error) { input.checked = !input.checked; notify(error.message); }
+});
 $("#commandInput").addEventListener("input", event => { $("#charCount").textContent = `${event.target.value.length} / 5000`; });
 $("#newProjectButton").addEventListener("click", () => { $("#projectForm").hidden = false; $("#projectTitle").focus(); });
 $("#cancelProjectButton").addEventListener("click", () => { $("#projectForm").reset(); $("#projectForm").hidden = true; });
