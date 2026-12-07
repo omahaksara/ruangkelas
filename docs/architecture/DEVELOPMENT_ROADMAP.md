@@ -24,8 +24,9 @@ Fase berurutan. Setiap fase berakhir dengan laporan perubahan, bukti tes, batasa
 | Blueprint platform | Terdokumentasi | Domain model, API versioning, keamanan, klasifikasi data, approval, lifecycle pekerjaan, provider adapters, dan roadmap; bukan bukti runtime |
 | Studio launcher | Implementasi awal di PR #12 | Tujuh studio tampil dari registry; pilihan disimpan di `kelasku-settings-v1`; pekerjaan baru merekam studio asal |
 | Project Hub | Implementasi awal di PR #12 | Proyek dapat ditautkan ke URL repository GitHub; URL divalidasi; pemilihan proyek aktif memakai satu transaksi IndexedDB; Kelasku belum mengakses repo |
+| Job Manager lokal | Implementasi awal di PR #12 | Pekerjaan dapat masuk antrean lokal, dibatalkan, dan dikembalikan ke antrean melalui state machine; belum ada runner/AI yang mengeksekusi antrean |
 | Provider/core contracts | Implementasi awal di PR #12 | Registry provider, validasi request, state transition, dan tes kontrak |
-| CI PR #12 | Lulus pada head sebelumnya | Kelasku foundation run #49 dan RuangKelas quality run #196 sukses pada head `2008315`; perubahan Project Hub setelahnya perlu CI ulang |
+| CI PR #12 | Lulus pada head Project Hub | Kelasku foundation run #66 dan RuangKelas quality run #215 sukses pada head `183259f`; perubahan Job Manager setelahnya perlu CI ulang |
 | Browser dan perangkat | Belum diuji | Belum ada smoke test HP/desktop, instalasi PWA, persistensi runtime, atau offline runtime |
 | Worker Gemini | Scaffold kode | Belum dideploy; belum ada OAuth UI, secret, atau request provider |
 | Autentikasi dan kuota runtime | Belum diuji | Verifikasi token statis; belum ada uji Google OAuth/Cloudflare atau meter kuota aktual |
