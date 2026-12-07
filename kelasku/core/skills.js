@@ -14,7 +14,7 @@ export const BUILTIN_SKILLS = Object.freeze([
 ]);
 export function validateSkill(skill,{trustedBuiltin=false}={}) {
  if(!skill||typeof skill!=="object"||Array.isArray(skill)) return {ok:false,error:"INVALID_SKILL"};
- const required=["id","name","version","description","capabilityId","riskLevel","allowedTools"];
+ const required=["id","name","version","description","capabilityId","riskLevel"];
  if(required.some(key=>typeof skill[key]!=="string"||!skill[key].trim())||!Array.isArray(skill.allowedTools)) return {ok:false,error:"INVALID_SKILL"};
  if(!/^skill\.[a-z0-9-]+$/.test(skill.id)||!/^\d+\.\d+\.\d+$/.test(skill.version)||!SKILL_RISK_LEVELS.includes(skill.riskLevel)) return {ok:false,error:"INVALID_SKILL"};
  if(skill.allowedTools.some(tool=>!ALLOWED_TOOLS.includes(tool))) return {ok:false,error:"UNKNOWN_TOOL"};
