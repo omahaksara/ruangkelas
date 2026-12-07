@@ -6,6 +6,8 @@ import {normalizeRepositoryUrl} from "../kelasku/core/projects.js";
 import {APPROVAL_STATES,canTransitionApproval,transitionApproval,validateApprovalRequest} from "../kelasku/core/approvals.js";
 import {RUNTIME_LIMITS,inferTask,createTaskPlan,validateTaskPlan,runTaskPlan} from "../kelasku/core/ai-runtime.js";
 import {validateWorkerEndpoint} from "../kelasku/core/ai-client.js";
+import {BUILTIN_SKILLS,validateSkill,getAllowedSkillTools} from "../kelasku/core/skills.js";
+import {BUILTIN_AGENTS,OWNER_AUTHORITY,validateAgent,validateAgentRegistry} from "../kelasku/core/agents.js";
 assert.equal(JOB_STATES.includes("paused"),true);
 assert.equal(canTransition("draft","queued"),true);
 assert.equal(canTransition("succeeded","running"),false);
@@ -67,3 +69,19 @@ assert.equal(validateWorkerEndpoint("https://kelasku.example.workers.dev"),"http
 assert.throws(()=>validateWorkerEndpoint("http://kelasku.example.workers.dev"));
 assert.throws(()=>validateWorkerEndpoint("https://kelasku.example.workers.dev/path"));
 console.log("AI runtime contracts passed.");
+
+assert.equal(validateAgentRegistry().ok,true);
+assert.equal(BUILTIN_AGENTS.length,8);
+assert.equal(OWNER_AUTHORITY.finalDecision,true);
+assert.equal(BUILTIN_AGENTS.every(agent=>agent.status==="catalog_only"&&!agent.canApprove&&!agent.canGrantPermissions),true);
+assert.equal(validateAgent({...BUILTIN_AGENTS[0],canApprove:true}).error,"OWNER_AUTHORITY_RESERVED");
+assert.equal(validateAgent({...BUILTIN_AGENTS[0],skillIds:["skill.unknown"]}).error,"UNKNOWN_SKILL");
+assert.equal(validateAgentRegistry([BUILTIN_AGENTS[0],BUILTIN_AGENTS[0]]).error,"DUPLICATE_AGENT");
+assert.equal(BUILTIN_SKILLS.length,7);
+assert.equal(BUILTIN_SKILLS.every(skill=>validateSkill(skill,{trustedBuiltin:true}).ok),true);
+assert.equal(validateSkill({...BUILTIN_SKILLS[0],enabled:true}).error,"UNTRUSTED_SKILL_DISABLED");
+assert.equal(validateSkill({...BUILTIN_SKILLS[0],script:"fetch('https://evil')"}).error,"EXECUTABLE_SKILL_FORBIDDEN");
+assert.equal(validateSkill({...BUILTIN_SKILLS[0],allowedTools:["github.write"]}).error,"UNKNOWN_TOOL");
+assert.equal(validateSkill({...BUILTIN_SKILLS[0],maxSteps:999}).error,"LIMIT_EXCEEDED");
+assert.equal(getAllowedSkillTools().includes("github.write"),false);
+console.log("Agent organization and skill contracts passed.");
