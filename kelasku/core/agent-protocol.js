@@ -25,7 +25,7 @@ export function validateAgentTaskEnvelope(task) {
   if (!ALLOWED_CHANNELS.has(task.channel)) return {ok:false,error:"INVALID_CHANNEL"};
   if (typeof task.title !== "string" || !task.title.trim() || task.title.length > MAX_TITLE) return {ok:false,error:"INVALID_TITLE"};
   if (typeof task.body !== "string" || !task.body.trim() || task.body.length > MAX_BODY) return {ok:false,error:"INVALID_BODY"};
-  if (typeof task.assigneeId !== "string" || !/^agent\.[a-z0-9-]+$/.test(task.assigneeId)) return {ok:false,error:"INVALID_ASSIGNEE"};
+  if (typeof task.assigneeId !== "string" || !/^agent\.[a-z0-9-]+$/.test(task.assigneeId) || !getAgent(task.assigneeId)) return {ok:false,error:"INVALID_ASSIGNEE"};
   if (!ALLOWED_PERMISSIONS.has(task.permissions)) return {ok:false,error:"INVALID_PERMISSION_PROFILE"};
   if (!ALLOWED_STATUSES.has(task.status)) return {ok:false,error:"INVALID_STATUS"};
   if (task.privacy !== "internal-only") return {ok:false,error:"PRIVACY_CLASS_REQUIRED"};
