@@ -23,7 +23,7 @@ export function validateAgent(agent){
  if(!Array.isArray(agent.studioIds)||!agent.studioIds.length) return {ok:false,error:"INVALID_STUDIO_SCOPE"};
  if(agent.providerId&&!getProvider(agent.providerId)) return {ok:false,error:"UNKNOWN_PROVIDER"};
  if(agent.canApprove===true||agent.canGrantPermissions===true||agent.isOwner===true) return {ok:false,error:"OWNER_AUTHORITY_RESERVED"};
- if(Object.keys(agent).some(key=>/(token|secret|api.?key|credential|password)/i.test(key))) return {ok:false,error:"SECRET_FIELD_FORBIDDEN"};
+ if(Object.keys(agent).some(key=>/(secret|api.?key|credential|password|access.?token|refresh.?token)/i.test(key))) return {ok:false,error:"SECRET_FIELD_FORBIDDEN"};
  return {ok:true};
 }
 export function validateAgentRegistry(list=BUILTIN_AGENTS){
