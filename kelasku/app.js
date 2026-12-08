@@ -337,7 +337,7 @@ async function runInstructionWithAI(instruction) {
   try {
     const plan = createTaskPlan(job, { providerId: "cloudflare-workers-ai" });
     const result = await runTaskPlan(plan, {
-      enabledProviders: ["gemini"],
+      enabledProviders: ["cloudflare-workers-ai"],
       adapters: { "cloudflare-workers-ai": { generate: request => callAI({
         endpoint: settings.endpoint, task: request.task, messages: request.messages,
         maxOutputTokens: request.maxOutputTokens
