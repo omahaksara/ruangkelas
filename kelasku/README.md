@@ -1,59 +1,53 @@
 # Kelasku — Personal Workspace
 
-**Status: Fondasi lokal awal · PR #12 masih draft dan belum digabung**
+**Status: sudah dipublikasikan melalui GitHub Pages · fondasi lokal, belum menjadi runtime AI otonom.**
 
-Kelasku adalah shell workspace pribadi yang terpisah dari aplikasi RuangKelas di root repository.
+Kelasku adalah workspace pribadi yang berada di folder `kelasku/` pada repository RuangKelas. Halaman ini dipublikasikan terpisah pada:
 
-## Yang tersedia pada fase ini
+- https://omahaksara.github.io/ruangkelas/kelasku/
 
-- Command Center lokal untuk menyimpan instruksi sebagai pekerjaan.
-- Pembuatan dan pemilihan proyek, termasuk tautan repository GitHub (tautan saja, belum ada akses API).
-- Project Memory: catatan, keputusan, dan referensi yang terikat pada proyek aktif; catatan dapat diubah atau dihapus.
-- Approval Center lokal: catat permintaan aksi, uraian dampak, lalu setujui/tolak/batalkan dengan keputusan pemilik; tidak mengeksekusi aksi eksternal.\n- Activity Timeline: jejak proyek untuk pembuatan/pemilihan proyek, pekerjaan, memory, artefak, dan aktivitas backup.
-- Artifact Library: ringkasan teks, hasil kerja, dan tautan sumber per proyek.
-- Penyimpanan IndexedDB dengan database `kelasku-workspace`.
-- Ekspor dan pemulihan cadangan JSON skema v3 dengan validasi dan backup sebelum restore; file backup v1 tetap diterima.
-- PWA shell dan cache aset statis.
-- Tampilan responsif untuk HP dan desktop.
+## Fitur yang tersedia di browser
 
-- Kontrak AI Runtime lokal: template planner, provider adapter interface, batas jumlah langkah/panggilan, pembatalan, dan approval gate untuk tool. Hanya diuji dengan mock; belum memanggil provider sungguhan.\n\n- Panel koneksi AI: simpan URL Worker dan Google Client ID lokal, login Google Identity Services, uji gateway, dan kirim instruksi melalui AI Runtime. ID token hanya di memori tab; tidak masuk backup/localStorage. Job AI melewati status queued → planning → running → succeeded/failed dan hasil tersimpan di riwayat pekerjaan. Fitur ini belum bisa dipakai sebelum Worker dideploy dan OAuth/Secret dikonfigurasi.
+- **Command Center:** membuat pekerjaan lokal, menyimpan antrean dan hasil kerja manual.
+- **Workspace proyek:** membuat, memilih, dan mengelompokkan pekerjaan berdasarkan proyek.
+- **Project Memory & Artifact Library:** menyimpan catatan, keputusan, referensi, ringkasan, dan tautan per proyek.
+- **Approval Center:** mencatat permintaan dan keputusan pemilik; persetujuan lokal belum menjalankan tindakan eksternal.
+- **Activity Timeline:** menampilkan jejak aktivitas lokal.
+- **Feature Center:** mengaktifkan atau menonaktifkan fitur yang memang tersedia; fitur tanpa engine/model tetap terkunci.
+- **Creative Studio:** brief, naskah, storyboard, ilustrasi SVG berbasis template, dan Asset Library lokal.
+- **Video Studio:** preview video, overlay, subtitle SRT/VTT, timeline, mixer musik/narasi, dan ekspor WebM berbasis browser.
+- **Agent Commons:** katalog agen, pesan dan antrean lokal, serta ekspor payload GitHub manual.
+- **Backup:** ekspor dan pemulihan data workspace JSON.
 
-## Yang belum tersedia
+## Penyimpanan dan privasi
 
-- Belum ada panggilan Gemini/GPT/Claude. AI Runtime belum terhubung ke Worker dan template planner bukan planner AI.
-- Worker masih scaffold belum dideploy; belum ada login UI, sinkronisasi Drive/Sheets, queue consumer, orkestrator multi-agent, atau otomasi.
-- Pekerjaan yang disimpan belum dieksekusi oleh AI.
-- Memory/artefak belum mendukung unggah lampiran, sinkronisasi cloud, pencarian semantik, atau retrieval ke AI.
-- Timeline adalah riwayat lokal, dibatasi 30 entri terbaru pada tampilan; belum ada audit log tahan manipulasi.\n- Approval Center hanya mencatat keputusan lokal; belum ada AI yang mengajukan atau menjalankan permintaan, dan belum ada autentikasi akun pemilik.
+- Data workspace utama disimpan pada IndexedDB `kelasku-workspace` versi 4.
+- Aset gambar/audio/video disimpan terpisah pada IndexedDB `kelasku-creative-assets`.
+- Pengaturan fitur dan konfigurasi lokal menggunakan localStorage. Token Google, jika kelak login berhasil, hanya ditahan di memori tab sesuai implementasi klien.
+- Data browser tidak otomatis tersinkron ke perangkat lain. Ekspor cadangan secara berkala dan simpan file backup di lokasi privat.
+- Jangan memasukkan data siswa, nilai, informasi sensitif, data klien, password, token, atau API key ke prompt, backup publik, maupun repository publik.
+- Service worker hanya meng-cache shell statis Kelasku; bukan database, backup, atau respons API.
 
-## Privasi dan isolasi
+## Koneksi AI dan batasan saat ini
 
-Kelasku tidak membaca atau menulis key `ruangkelas-*`. Pengaturan kecil menggunakan `kelasku-settings-v1`; data proyek/pekerjaan/log/memory/artefak menggunakan IndexedDB `kelasku-workspace` versi 3. Catatan dan artefak ditampilkan berdasarkan proyek aktif; belum ada retrieval lintas proyek. Service worker hanya untuk shell statis dan tidak menyimpan respons API atau data pribadi.
+Panel koneksi AI adalah kerangka integrasi. Sebelum Worker yang kompatibel benar-benar dideploy dan OAuth/secret dikonfigurasi, tombol koneksi AI tidak dapat menjalankan model.
 
-## Menjalankan
+Saat ini:
+- Belum ada provider AI yang dapat dianggap aktif atau siap produksi.
+- Belum ada queue consumer atau worker persisten.
+- Agen masih berupa katalog/peran dan alur lokal; tidak berkomunikasi atau bekerja mandiri di latar belakang.
+- Mode Otomatis hanya menyimpan preferensi; tidak mengaktifkan eksekusi otomatis.
+- Tautan repository proyek belum memberikan akses baca/tulis GitHub.
+- Asset Library menyimpan file lokal, tetapi JSON proyek hanya menyertakan metadata/referensi; file media harus dicadangkan terpisah.
+- Video Studio mengekspor WebM melalui kemampuan browser. MP4 belum tersedia. Transkripsi Whisper bersifat eksperimental dan memerlukan unduhan model serta perangkat yang memadai.
+- ArboTTS dibuka sebagai layanan pihak ketiga; bukan mesin TTS yang tertanam di Kelasku.
 
-Buka URL GitHub Pages pada path `/kelasku/`. Karena ES modules dan IndexedDB memerlukan origin yang aman, jangan menguji dengan membuka file HTML langsung melalui `file://`.
+## Menjalankan dan memasang
 
-## Backup
-
-Gunakan tombol **Ekspor cadangan** secara berkala. Pulihkan hanya file JSON yang berasal dari Kelasku dan pastikan isi preview konfirmasi benar. Backup berisi proyek, instruksi, aktivitas, memory, dan artefak workspace; simpan di tempat privat. Backup versi 1 yang lebih lama tetap dapat dipulihkan; dua store baru akan kosong jika tidak ada dalam file lama.
+Buka URL Pages di atas melalui browser modern. Gunakan HTTPS; jangan membuka HTML melalui `file://`, karena ES Modules, IndexedDB, dan service worker memerlukan origin yang sesuai. PWA/offline dan pemasangan aplikasi tetap perlu diuji langsung pada perangkat target.
 
 ## Status pengujian
 
-CI sintaks, static shell/core contracts, dan wiring lulus pada commit `bce6976` (Kelasku run `47811177677`, RuangKelas run `47811177657`). Browser HP/desktop, migrasi IndexedDB nyata, PWA/offline runtime, dan alur ekspor/pulihkan belum diuji manual. PR #12 masih draft; perubahan belum masuk `main`.
+Workflow publikasi GitHub Pages berhasil pada run [#47971259553](https://github.com/omahaksara/ruangkelas/actions/runs/47971259553). Keberhasilan deploy membuktikan build artefak dan langkah deploy selesai, bukan membuktikan semua interaksi UI bekerja.
 
-
-## Organisasi AI dan Skill
-
-- Katalog struktur organisasi: pemilik sebagai otoritas tertinggi, CEO koordinator, pimpinan divisi, sekretaris arsip, dan auditor internal.
-- Katalog tujuh skill deklaratif dengan allowlist tool dan batas input/output/waktu.
-- Semua agen masih berstatus `catalog_only`; belum ada multi-agent aktif, delegasi, worker persisten, atau pekerjaan otomatis.
-- Agen tidak dapat menyetujui tindakan sendiri atau memberi izin. Tindakan sensitif tetap menjadi keputusan pemilik.
-- Skill hanya metadata, tidak memuat kode eksekusi, token, secret, atau endpoint eksternal.
-
-
-## Organisasi dan penugasan lokal
-
-Kelasku menampilkan ruang kendali organisasi AI, daftar agen/divisi, dan metrik pekerjaan. Setiap pekerjaan baru memperoleh assignment (PIC spesialis + auditor) dan run lokal dengan tiga langkah: koordinasi CEO, produksi spesialis, pemeriksaan auditor. Status run dan langkah disimpan sebagai bagian dari record pekerjaan di IndexedDB. Ini belum menjalankan delegasi otonom, antrean server, atau worker latar belakang.
-
-Tampilan baru memakai tema gelap biru-hijau dengan panel organisasi responsif untuk layar ponsel. Service worker shell cache v7 mencakup modul orchestration.
+Audit sumber dilakukan untuk memeriksa struktur halaman, tautan aset statis, batasan integrasi, penyimpanan, dan klaim fitur. Browser HP/desktop, migrasi IndexedDB nyata, instalasi PWA/offline, ekspor/pulihkan, render video, mixer audio, serta alur login AI masih memerlukan uji manual pada perangkat dan layanan yang sesungguhnya.
