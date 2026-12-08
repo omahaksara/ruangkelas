@@ -46,7 +46,7 @@ export async function callAI({ endpoint, task, messages, maxOutputTokens = 2048 
   const response = await fetch(base + "/v1/ai/generate", {
     method: "POST", mode: "cors", credentials: "omit", cache: "no-store", redirect: "error",
     headers: { "content-type": "application/json", "authorization": "Bearer " + idToken },
-    body: JSON.stringify({ requestId: crypto.randomUUID(), task, messages, maxOutputTokens, providerPolicy: { allowPaid: false, allowedProviders: ["gemini"] } })
+    body: JSON.stringify({ requestId: crypto.randomUUID(), task, messages, maxOutputTokens, providerPolicy: { allowPaid: false, allowedProviders: ["cloudflare-workers-ai"] } })
   });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || "Gateway AI menolak permintaan (HTTP " + response.status + ").");

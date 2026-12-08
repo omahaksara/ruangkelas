@@ -3,11 +3,14 @@ main = "src/index.js"
 compatibility_date = "2026-12-07"
 workers_dev = true
 
+[ai]
+binding = "AI"
+
 [vars]
 ALLOWED_ORIGIN = "https://omahaksara.github.io"
 GOOGLE_CLIENT_ID = "ISI_CLIENT_ID_GOOGLE"
 OWNER_EMAIL = "ISI_EMAIL_PEMILIK"
-GEMINI_MODEL = "ISI_MODEL_GRATIS_YANG_TERSEDIA"
+AI_MODEL = "@cf/zai-org/glm-4.7-flash"
 
-# GEMINI_API_KEY wajib ditambahkan sebagai Cloudflare Secret.
-# Jangan pernah menyimpan API key di file ini atau di frontend.
+# Workers AI dipanggil melalui binding AI. Tidak perlu API key provider.
+# Jangan menaruh token OAuth, password, atau kredensial pemilik di file ini.
