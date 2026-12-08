@@ -1,0 +1,28 @@
+name: AI Runtime Checks
+
+on:
+  push:
+    branches:
+      - main
+      - feat/omah-aksara-ai-runtime-core
+  pull_request:
+    paths:
+      - "runtime/**"
+      - "tests/ai-runtime.test.mjs"
+      - ".github/workflows/ai-runtime-checks.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  runtime-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run AI runtime tests
+        run: node --test tests/ai-runtime.test.mjs
