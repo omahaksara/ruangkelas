@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#15231f">
   <meta name="description" content="Kelasku — ruang kerja pribadi untuk mengelola proyek dan pekerjaan.">
-  <title>Kelasku — Workspace</title>
+  <title>Kelasku — AI Company Workspace</title>
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./styles.css">
@@ -13,32 +13,71 @@
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="./" aria-label="Kelasku beranda"><span class="brand-mark">K</span><span><strong>kelasku</strong><small>PERSONAL WORKSPACE</small></span></a>
+      <a class="brand" href="./" aria-label="Kelasku beranda"><span class="brand-mark">K</span><span><strong>kelasku</strong><small>AI COMPANY WORKSPACE</small></span></a>
       <div class="top-actions"><span id="connectionState" class="status-pill"><i></i> Memeriksa...</span><button id="installButton" class="button button-quiet" hidden>Pasang aplikasi</button></div>
     </header>
 
     <main>
       <section class="hero">
-        <div><p class="eyebrow">RUANG KERJA PRIBADI</p><h1>Semua pekerjaan,<br><em>satu tempat.</em></h1><p class="hero-copy">Simpan ide, atur proyek, dan lanjutkan pekerjaan tanpa kehilangan konteks.</p></div>
-        <div class="hero-stamp"><span>01</span><small>WORKSPACE<br>FOUNDATION</small></div>
+        <div><p class="eyebrow">YOUR PRIVATE AI COMPANY</p><h1>Satu tim.<br><em>Semua bisa dikerjakan.</em></h1><p class="hero-copy">Kamu menentukan arah. CEO membagi pekerjaan. Para spesialis membangun, meneliti, merancang, dan memeriksa hasil dalam satu ruang kendali.</p></div>
+        <div class="hero-stamp"><span>01</span><small>OWNER<br>CONTROL ROOM</small></div>
       </section>
 
+      <section class="team-command panel" aria-labelledby="teamHeading">
+        <div class="team-command-head">
+          <div><p class="eyebrow">THE AI ORGANIZATION</p><h2 id="teamHeading">Ruang kendali perusahaan</h2><p class="team-lead">Satu CEO mengoordinasikan para direktur. Semua keputusan penting tetap milik pemilik.</p></div>
+          <div class="owner-seal"><span>OWNER</span><strong>YOU</strong><small>FINAL AUTHORITY</small></div>
+        </div>
+        <div class="company-metrics">
+          <div><span>DIVISI</span><strong id="teamDivisionTotal">7</strong></div><div><span>AGEN TERDAFTAR</span><strong id="teamAgentTotal">8</strong></div><div><span>PEKERJAAN TERSIMPAN</span><strong id="teamJobTotal">0</strong></div><div><span>DALAM ANTREAN</span><strong id="teamQueueTotal">0</strong></div>
+        </div>
+        <div class="ceo-strip"><span class="agent-avatar ceo-avatar">CEO</span><div><strong>Direktur Utama</strong><small>Koordinator perusahaan · melapor langsung kepada pemilik</small></div><span class="catalog-chip">KATALOG / BELUM AKTIF</span></div>
+        <div id="agentRoster" class="agent-roster"></div>
+        <p class="team-footnote">Saat ini struktur, penugasan, dan status kerja disimpan lokal. Agen belum bekerja mandiri di latar belakang sampai runtime dan worker persisten tersedia.</p>
+      </section>
       <section class="command-panel panel">
-        <div class="section-heading"><div><p class="eyebrow">COMMAND CENTER</p><h2>Apa yang ingin dikerjakan?</h2></div><span class="phase-tag">FASE 1 · MODE LOKAL</span></div>
+        <div class="section-heading"><div><p class="eyebrow">OWNER COMMAND</p><h2>Berikan mandat kepada tim</h2></div><span class="phase-tag">FASE 1 · MODE LOKAL</span></div>
         <form id="commandForm">
           <label class="sr-only" for="commandInput">Instruksi pekerjaan</label>
-          <textarea id="commandInput" rows="3" maxlength="5000" placeholder="Contoh: Susun rencana konten literasi untuk satu minggu..." required></textarea>
-          <div class="command-footer"><span id="charCount">0 / 5000</span><button class="button button-primary" type="submit">Simpan pekerjaan <span aria-hidden="true">↗</span></button></div>
+          <textarea id="commandInput" rows="3" maxlength="5000" placeholder="Contoh: Buat video TikTok dari bahan ini. Temukan momen paling kuat, tulis hook, susun subtitle, lalu siapkan hasil untuk saya tinjau..." required></textarea>
+          <div class="command-footer"><span id="charCount">0 / 5000</span><div class="command-actions"><button class="button button-outline" id="runAIButton" type="button" disabled>Kirim ke AI</button><button class="button button-primary" type="submit">Simpan lokal <span aria-hidden="true">↗</span></button></div></div>
         </form>
-        <p class="notice"><span aria-hidden="true">ⓘ</span> Mesin AI belum dihubungkan. Saat ini perintah disimpan sebagai pekerjaan lokal—belum dikirim ke layanan AI.</p>
+        <p class="notice"><span aria-hidden="true">ⓘ</span> Simpan lokal tidak mengirim data ke luar. Tombol Kirim ke AI hanya aktif setelah koneksi dan login pemilik berhasil.</p><div id="aiResult" class="ai-result" hidden aria-live="polite"></div>
       </section>
 
+<section class="panel ai-connection-panel">
+<div class="section-heading"><div><p class="eyebrow">AI CONNECTION</p><h2>Hubungkan mesin AI</h2></div><span class="phase-tag" id="aiConnectionStatus">BELUM TERHUBUNG</span></div>
+<p class="ai-connection-copy">Kelasku menggunakan Worker milikmu sebagai gerbang aman. URL Worker dan Google Client ID disimpan di perangkat ini; token login hanya berada di memori tab dan tidak masuk cadangan.</p>
+<form id="aiSettingsForm" class="ai-settings-form">
+<label for="aiEndpoint">Alamat Worker Cloudflare</label><input id="aiEndpoint" type="url" inputmode="url" placeholder="https://nama-worker.nama-akun.workers.dev" autocomplete="url" required>
+<label for="googleClientId">Google OAuth Web Client ID</label><input id="googleClientId" type="text" placeholder="....apps.googleusercontent.com" autocomplete="off" required>
+<div class="ai-settings-actions"><button class="button button-primary" type="submit">Simpan konfigurasi</button><button class="button button-quiet" id="aiDisconnectButton" type="button">Keluar</button></div>
+</form>
+<div class="ai-login-row"><div id="googleSignInButton"></div><button class="button button-outline" id="aiTestButton" type="button" disabled>Uji koneksi AI</button></div>
+<p id="aiConnectionMessage" class="microcopy" role="status">Belum ada Worker aktif. Konfigurasi dan deployment server diperlukan sebelum login dapat digunakan.</p>
+<p class="ai-data-warning">Peringatan privasi: gunakan hanya prompt umum yang tidak rahasia. Jangan kirim data siswa, nilai, identitas, catatan konseling, data klien, atau API key. Gemini API gratis dapat menggunakan input/output untuk peningkatan produk dan peninjauan manusia.</p>
+</section>
+
+      <section class="panel feature-center" aria-labelledby="featureHeading">
+        <div class="section-heading"><div><p class="eyebrow">OWNER CONTROL · FEATURE FLAGS</p><h2 id="featureHeading">Pusat Kendali Fitur</h2></div><span class="phase-tag">PENGATURAN LOKAL</span></div>
+        <p class="feature-intro">Pilih fitur yang boleh digunakan. Fitur yang belum memiliki mesin/model tetap terkunci. Kuota provider yang tidak bisa diverifikasi ditandai tidak diketahui—bukan dianggap gratis atau tak terbatas.</p>
+        <div class="feature-toolbar">
+          <label>Mode kerja<select id="workMode"><option value="manual">Manual · kendali penuh</option><option value="hybrid">Hybrid · AI dibantu kontrolmu</option><option value="auto">Otomatis · jalankan alur yang tersedia</option></select></label>
+          <label>Preset fitur<select id="featurePreset"><option value="minimal">Minimal</option><option value="local-only">Lokal saja</option><option value="balanced">Seimbang</option><option value="full">Semua yang didukung</option></select></label>
+          <label class="feature-search-label">Cari fitur<input id="featureSearch" type="search" placeholder="Cari nama fitur..."></label>
+          <label>Filter<select id="featureFilter"><option value="all">Semua</option><option value="active">Aktif</option><option value="off">Nonaktif</option><option value="unavailable">Belum tersedia</option><option value="experimental">Eksperimental</option></select></label>
+        </div>
+        <div class="feature-summary"><span id="featureEnabledCount">0 fitur aktif</span><span id="featureQuotaSummary">Kuota provider: belum diketahui</span></div>
+        <div id="featureGroups" class="feature-groups"></div>
+        <p id="featureModeNote" class="feature-note" role="status">Mode Hybrid: pekerjaan dapat disiapkan manual dan fitur lokal yang diaktifkan dapat digunakan. Otomasi AI penuh belum tersedia sebelum worker persisten dibangun.</p>
+      </section>
       <section class="workspace-grid">
         <div class="panel projects-panel">
           <div class="section-heading"><div><p class="eyebrow">WORKSPACE</p><h2>Proyek</h2></div><button id="newProjectButton" class="button button-outline" type="button">＋ Proyek</button></div>
           <form id="projectForm" class="project-form" hidden>
             <label for="projectTitle">Nama proyek</label><input id="projectTitle" maxlength="100" placeholder="Misalnya: Studio Literasi" required>
             <label for="projectGoal">Tujuan (opsional)</label><input id="projectGoal" maxlength="300" placeholder="Apa hasil yang ingin dicapai?">
+            <label for="projectRepository">Repository GitHub (opsional)</label><input id="projectRepository" type="url" inputmode="url" maxlength="300" placeholder="https://github.com/pemilik/repo"><p class="field-hint">Tautan repo saja. Kelasku belum mengakses atau mengubah repository.</p>
             <div class="form-actions"><button id="cancelProjectButton" class="button button-quiet" type="button">Batal</button><button class="button button-primary" type="submit">Buat proyek</button></div>
           </form>
           <div id="projectList" class="project-list"></div>
@@ -50,15 +89,71 @@
           <p class="side-copy">Data workspace disimpan di browser perangkat ini. Ekspor cadangan secara berkala agar pekerjaan tetap aman.</p>
           <div class="storage-stat"><span>Proyek</span><strong id="projectTotal">0</strong></div>
           <div class="storage-stat"><span>Pekerjaan</span><strong id="jobTotal">0</strong></div>
+          <div class="storage-stat"><span>Dalam antrean</span><strong id="queuedTotal">0</strong></div>
           <div class="storage-actions"><button id="exportButton" class="button button-outline" type="button">Ekspor cadangan</button><button id="importButton" class="button button-quiet" type="button">Pulihkan cadangan</button><input id="importFile" type="file" accept="application/json,.json" hidden></div>
           <p id="backupStatus" class="microcopy" role="status">Belum ada ekspor pada sesi ini.</p>
         </aside>
+      </section>
+
+      <section class="panel studios-panel">
+        <div class="section-heading"><div><p class="eyebrow">WORK STUDIOS</p><h2>Ruang kerja</h2></div><span class="microcopy">Modul dalam satu Kelasku</span></div>
+        <div id="studioList" class="studio-grid"></div>
+        <p id="studioNotice" class="studio-notice" role="status">Pilih studio untuk menetapkannya sebagai konteks kerja aktif. Ini belum menjalankan AI.</p>
+      </section>
+
+
+      <section class="panel library-panel">
+        <div class="section-heading"><div><p class="eyebrow">PROJECT MEMORY</p><h2>Ingatan & perpustakaan kerja</h2></div><span class="microcopy" id="libraryProject">Pilih proyek aktif terlebih dahulu</span></div>
+        <p class="library-intro">Catatan dan hasil kerja disimpan terpisah per proyek. Belum ada pencarian lintas proyek atau pengiriman ke AI.</p>
+        <div class="library-grid">
+          <div class="library-column">
+            <h3>Ingatan proyek</h3>
+            <form id="memoryForm" class="library-form"><input id="memoryEditId" type="hidden">
+              <label for="memoryKind">Jenis catatan</label><select id="memoryKind"><option value="note">Catatan penting</option><option value="decision">Keputusan proyek</option><option value="reference">Referensi / konteks</option></select>
+              <label for="memoryTitle">Judul</label><input id="memoryTitle" maxlength="120" required placeholder="Contoh: Arah desain Kelasku">
+              <label for="memoryContent">Isi catatan</label><textarea id="memoryContent" rows="3" maxlength="12000" required placeholder="Tulis informasi yang perlu dipertahankan..."></textarea>
+              <button class="button button-primary" id="memorySubmit" type="submit">Simpan ingatan</button>
+            </form>
+            <div id="memoryList" class="library-list"></div><p id="emptyMemory" class="empty-state">Belum ada ingatan untuk proyek ini.</p>
+          </div>
+          <div class="library-column">
+            <h3>Artefak & hasil kerja</h3>
+            <form id="artifactForm" class="library-form"><input id="artifactEditId" type="hidden">
+              <label for="artifactType">Jenis artefak</label><select id="artifactType"><option value="document">Dokumen / hasil kerja</option><option value="link">Tautan sumber</option><option value="output">Output / catatan hasil</option></select>
+              <label for="artifactTitle">Judul</label><input id="artifactTitle" maxlength="120" required placeholder="Contoh: Brief arsitektur">
+              <label for="artifactContent">Ringkasan / isi</label><textarea id="artifactContent" rows="3" maxlength="20000" required placeholder="Simpan isi teks atau ringkasan hasil kerja..."></textarea>
+              <label for="artifactSource">URL sumber (opsional)</label><input id="artifactSource" type="url" maxlength="1000" placeholder="https://...">
+              <button class="button button-primary" id="artifactSubmit" type="submit">Simpan artefak</button>
+            </form>
+            <div id="artifactList" class="library-list"></div><p id="emptyArtifacts" class="empty-state">Belum ada artefak untuk proyek ini.</p>
+          </div>
+        </div>
       </section>
 
       <section class="panel activity-panel">
         <div class="section-heading"><div><p class="eyebrow">RECENT WORK</p><h2>Pekerjaan terbaru</h2></div><span class="microcopy">Tersimpan di perangkat ini</span></div>
         <div id="jobList" class="job-list"></div>
         <p id="emptyJobs" class="empty-state">Belum ada pekerjaan tersimpan.</p>
+      </section>
+      <section class="panel approval-panel">
+        <div class="section-heading"><div><p class="eyebrow">OWNER APPROVAL CENTER</p><h2>Pusat persetujuan</h2></div><span class="microcopy" id="approvalProject">Pilih proyek aktif terlebih dahulu</span></div>
+        <p class="approval-warning">Gerbang kendali lokal. Permintaan di bawah ini dicatat dan diputuskan pemilik; persetujuan belum mengeksekusi AI, mengubah GitHub, atau mengakses layanan eksternal.</p>
+        <div class="approval-grid">
+          <form id="approvalForm" class="library-form">
+            <label for="approvalType">Jenis tindakan</label><select id="approvalType"><option value="repository_change">Perubahan repository</option><option value="file_create">Membuat file</option><option value="file_update">Mengubah file</option><option value="file_delete">Menghapus file</option><option value="external_access">Akses layanan eksternal</option><option value="cross_project">Aksi lintas proyek</option><option value="other">Lainnya</option></select>
+            <label for="approvalTitle">Judul permintaan</label><input id="approvalTitle" maxlength="120" required placeholder="Contoh: Tambahkan modul pencarian">
+            <label for="approvalDescription">Apa yang akan dilakukan?</label><textarea id="approvalDescription" rows="3" maxlength="2000" required placeholder="Uraikan file, data, atau sistem yang akan disentuh"></textarea>
+            <label for="approvalImpact">Dampak dan risiko</label><textarea id="approvalImpact" rows="3" maxlength="2000" required placeholder="Jelaskan dampak, risiko, dan cara pemulihan"></textarea>
+            <button class="button button-primary" type="submit">Catat permintaan</button>
+          </form>
+          <div class="approval-queue"><div class="approval-summary"><span>Menunggu keputusan</span><strong id="approvalTotal">0</strong></div><div id="approvalList" class="approval-list"></div><p id="emptyApprovals" class="empty-state">Belum ada permintaan untuk proyek ini.</p></div>
+        </div>
+      </section>
+      <section class="panel timeline-panel">
+        <div class="section-heading"><div><p class="eyebrow">ACTIVITY TIMELINE</p><h2>Jejak aktivitas</h2></div><span class="microcopy" id="activityProject">Riwayat workspace</span></div>
+        <div class="timeline-summary"><span>Aktivitas terbaru</span><strong id="timelineTotal">0</strong></div>
+        <div id="activityTimeline" class="activity-timeline" aria-live="polite"></div>
+        <p id="emptyTimeline" class="empty-state">Belum ada aktivitas yang tercatat.</p>
       </section>
     </main>
     <footer><span>Kelasku · Personal Workspace</span><span>Data lokal · AI belum aktif</span></footer>

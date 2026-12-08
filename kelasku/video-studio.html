@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1118"><title>Kelasku Video Studio</title>
+<link rel="stylesheet" href="./video-studio.css">
+</head>
+<body>
+<header class="bar"><a href="./" class="back">← Kelasku</a><div class="brand"><span class="mark">K</span><span><b>VIDEO STUDIO</b><small>LOCAL CREATOR LAB</small></span></div><span class="privacy">● FILE TETAP DI PERANGKAT</span></header>
+<main class="wrap">
+<section class="intro"><p class="eyebrow">KELASKU · CONTENT PRODUCTION</p><h1>Ubah video biasa<br><em>jadi cerita yang bergerak.</em></h1><p>Subtitle otomatis, caption animasi, popup grafis, judul, dan ekspor video. Proses dilakukan di browser.</p></section>
+<section class="workspace">
+<div class="stage-panel">
+<div class="panel-head"><div><small>LIVE COMPOSITION</small><h2>Pratinjau video</h2></div><label class="upload">＋ Pilih video<input id="videoFile" type="file" accept="video/*"></label></div>
+<div class="stage-wrap"><canvas id="preview" width="1080" height="1920"></canvas><div id="emptyStage" class="empty-stage"><span>▶</span><b>Masukkan video untuk mulai</b><small>MP4, WebM, MOV jika didukung browser</small></div></div>
+<video id="sourceVideo" playsinline preload="metadata"></video>
+<div class="transport"><button id="playButton" class="primary" disabled>▶ Putar</button><span id="timeReadout">00:00 / 00:00</span><input id="scrubber" type="range" min="0" max="100" value="0" disabled><select id="aspect"><option value="9:16">9:16 · TikTok/Reels</option><option value="16:9">16:9 · YouTube</option><option value="1:1">1:1 · Square</option><option value="4:5">4:5 · Feed</option></select></div>
+<div class="export-row"><button id="undoEdit" disabled>↶ Urungkan</button><button id="redoEdit" disabled>↷ Ulangi</button><button id="exportButton" class="primary" disabled>Ekspor video WebM</button><button id="projectExport" disabled>Cadangkan proyek</button><label class="project-import">Buka proyek<input id="projectImport" type="file" accept=".json,application/json"></label><span id="exportStatus" role="status">Belum ada video</span></div>
+</div>
+<aside class="tools">
+<section class="tool-card"><div class="card-head"><span class="number">01</span><div><small>AI TRANSCRIPTION</small><h3>Subtitle otomatis</h3></div></div>
+<p>Whisper multilingual berjalan di browser. Pertama kali perlu mengunduh model; ukuran dan kecepatan bergantung perangkat. Video diputar untuk menangkap audionya.</p>
+<div class="row"><select id="language"><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="auto">Deteksi otomatis</option></select><button id="transcribeButton" disabled>✨ Buat subtitle</button></div>
+<label class="file-label">Atau impor subtitle SRT/VTT<input id="subtitleFile" type="file" accept=".srt,.vtt,text/vtt,application/x-subrip"></label>
+<div class="progress"><i id="progressBar"></i></div><p id="transcribeStatus" class="status" role="status">Menunggu video.</p>
+</section>
+<section class="tool-card"><div class="card-head"><span class="number">02</span><div><small>MOTION GRAPHICS</small><h3>Overlay & popup</h3></div></div>
+<label>Jenis grafis<select id="overlayType"><option value="popup">Popup notifikasi</option><option value="title">Judul besar</option><option value="keyword">Kata kunci / punchline</option><option value="lower">Lower third</option><option value="quote">Kartu kutipan</option><option value="sticker">Label / stiker teks</option></select></label>
+<label>Teks<input id="overlayText" maxlength="120" value="Jangan lewatkan bagian ini!"></label>
+<div class="two"><label>Mulai (detik)<input id="overlayStart" type="number" min="0" step=".1" value="1"></label><label>Durasi (detik)<input id="overlayDuration" type="number" min=".2" max="60" step=".1" value="3"></label></div>
+<label>Gaya<select id="overlayStyle"><option value="mint">Mint editorial</option><option value="yellow">Kuning punchy</option><option value="glass">Glass popup</option><option value="clean">Minimal putih</option><option value="neon">Neon highlight</option></select></label>
+<button id="addOverlay" class="wide">＋ Tambahkan ke timeline</button><div id="overlayList" class="layer-list"><p class="muted">Belum ada overlay.</p></div>
+</section>
+<section class="tool-card"><div class="card-head"><span class="number">03</span><div><small>AUDIO MIXER</small><h3>Musik & voice-over</h3></div></div>
+<p>Tambahkan satu track musik latar dan satu track narasi WAV. Keduanya disinkronkan dengan video dan dicampur ke hasil ekspor WebM.</p>
+<label>Ambil musik dari Asset Library<select id="bgmAsset"><option value="">Pilih aset audio proyek aktif</option></select></label><label class="file-label">Atau unggah musik dari perangkat<input id="bgmFile" type="file" accept="audio/*"></label><audio id="bgmPlayer" controls preload="metadata"></audio><label>Volume musik<input id="bgmVolume" type="range" min="0" max="1" step=".01" value=".22"></label>
+<label>Ambil narasi dari Asset Library<select id="voiceAsset"><option value="">Pilih aset audio proyek aktif</option></select></label><label class="file-label">Atau unggah WAV dari perangkat<input id="voiceFile" type="file" accept="audio/*"></label><audio id="voicePlayer" controls preload="metadata"></audio><p id="assetAudioStatus" class="status">Aset proyek akan dimuat saat Video Studio dibuka.</p><label>Volume narasi<input id="voiceVolume" type="range" min="0" max="1" step=".01" value="1"></label>
+<p id="musicStatus" class="status" role="status">Belum ada musik atau voice-over tambahan.</p></section>
+<section class="tool-card"><div class="card-head"><span class="number">04</span><div><small>CAPTION DESIGN</small><h3>Gaya subtitle</h3></div></div>
+<label>Template<select id="captionStyle"><option value="bold">Bold Pop · kata tebal</option><option value="karaoke">Karaoke highlight</option><option value="box">Kotak kontras</option><option value="minimal">Minimal clean</option><option value="neon">Neon glow</option></select></label>
+<label>Ukuran teks<input id="captionSize" type="range" min="30" max="82" value="54"></label>
+<label>Posisi<select id="captionPosition"><option value="bottom">Bawah</option><option value="middle">Tengah</option><option value="top">Atas</option></select></label>
+<button id="exportSrt" class="wide" type="button">Ekspor subtitle SRT</button><div id="subtitleList" class="subtitle-list"><p class="muted">Impor SRT/VTT atau buat subtitle otomatis untuk mengisi daftar.</p></div><p class="editor-note">Waktu dan teks setiap segmen dapat diedit. Simpan perubahan sebelum mengekspor SRT atau video.</p>
+</section>
+</aside>
+</section>
+<section class="timeline-panel" aria-label="Timeline editor">
+ <div class="timeline-head"><div><small>EDITING TIMELINE</small><h2>Susun waktu overlay & subtitle</h2><p>Geser blok untuk mengubah waktu. Tarik sisi kanan untuk mengubah durasi. Klik area track untuk memindahkan playhead.</p></div>
+ <div class="timeline-actions"><label>Zoom <input id="timelineZoom" type="range" min="20" max="120" value="48" step="4"></label><button id="timelineFit" type="button">Muat durasi</button></div></div>
+ <div class="timeline-scroll" id="timelineScroll"><div class="timeline-canvas" id="timelineCanvas">
+  <div class="timeline-ruler" id="timelineRuler"><span class="ruler-label">WAKTU</span></div>
+  <div class="timeline-track" data-track="overlay"><div class="track-label"><b>GRAFIS</b><small>Popup · Judul · Label</small></div><div class="track-lane" id="overlayLane"></div></div>
+  <div class="timeline-track" data-track="caption"><div class="track-label"><b>SUBTITLE</b><small>Caption · Karaoke</small></div><div class="track-lane" id="captionLane"></div></div>
+  <div class="timeline-playhead" id="timelinePlayhead" aria-hidden="true"></div>
+ </div></div>
+ <div class="timeline-foot"><span id="timelineSelection">Pilih blok untuk mengedit waktu.</span><span>Snap 0,1 detik · Undo/Redo tersedia</span></div>
+</section>
+<footer><span>Kelasku Video Studio · Eksperimental</span><span>Video diproses lokal. Model Whisper diunduh dari Hugging Face saat pertama kali dipakai.</span></footer>
+</main>
+<script type="module" src="./video-studio.js"></script>
+</body></html>

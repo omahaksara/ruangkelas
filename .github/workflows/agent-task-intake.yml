@@ -1,0 +1,97 @@
+name: Kelasku Agent Task Intake
+
+on:
+  issues:
+    types: [opened, edited]
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  validate-agent-task:
+    if: github.event.repository.private == true && contains(github.event.issue.body, '<!-- kelasku-agent-task:v1 -->')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Validate and acknowledge Agent Commons task
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const issue = context.payload.issue;
+            const body = issue.body || "";
+            const marker = "<!-- kelasku-agent-task:v1 -->";
+            const commentMarker = "<!-- kelasku-agent-task-validation -->";
+            const fail = (reason) => ({ ok: false, reason });
+            const match = body.match(/```json\s*([\s\S]*?)\s*```/i);
+            let result = fail("Payload JSON tidak ditemukan.");
+            if (body.includes(marker) && match) {
+              try {
+                const task = JSON.parse(match[1]);
+                const channels = ["lounge","direksi","research","creative","engineering","operations","audit"];
+                const permissions = ["deny_by_default","read_only","draft_only","approval_required"];
+                const agents = ["agent.ceo","agent.education","agent.research","agent.editor","agent.engineering","agent.business","agent.librarian","agent.auditor"];
+                const statuses = ["waiting_for_runtime","queued","in_progress","blocked","needs_owner_approval","completed","failed"];
+                const secretKey = (value, depth = 0) => {
+                  if (!value || typeof value !== "object" || depth > 8) return false;
+                  return Object.entries(value).some(([key, child]) =>
+                    /^(secret|api.?key|credential|password|access.?token|refresh.?token)$/i.test(key) ||
+                    secretKey(child, depth + 1));
+                };
+                const valid =
+                  task?.schema === "kelasku.agent-task.v1" &&
+                  typeof task.id === "string" && /^[a-zA-Z0-9._:-]{8,128}$/.test(task.id) &&
+                  channels.includes(task.channel) &&
+                  typeof task.title === "string" && task.title.trim().length > 0 && task.title.length <= 160 &&
+                  typeof task.body === "string" && task.body.trim().length > 0 && task.body.length <= 12000 &&
+                  typeof task.assigneeId === "string" && /^agent\.[a-z0-9-]+$/.test(task.assigneeId) &&
+                  permissions.includes(task.permissions) && statuses.includes(task.status) &&
+                  task.privacy === "internal-only" &&
+                  task.ownerApproval === "required-for-sensitive-actions" &&
+                  !secretKey(task);
+                result = valid ? { ok: true, task } : fail("Struktur tugas tidak valid atau melanggar kebijakan.");
+              } catch {
+                result = fail("Payload bukan JSON yang valid.");
+              }
+            }
+            const response = result.ok
+              ? [
+                  commentMarker,
+                  "### Kelasku Agent Commons — tugas diterima untuk antrean",
+                  "",
+                  "- **Task ID:** `" + result.task.id + "`",
+                  "- **Agen tujuan:** `" + result.task.assigneeId + "`",
+                  "- **Status:** menunggu runtime AI",
+                  "- **Privasi:** internal-only",
+                  "",
+                  "Payload lolos validasi format. **Belum ada agen AI yang dijalankan atau membalas tugas ini.** Runtime dan provider masih perlu dikonfigurasi. Tindakan sensitif tetap memerlukan persetujuan pemilik."
+                ].join("\n")
+              : [
+                  commentMarker,
+                  "### Kelasku Agent Commons — tugas belum dapat diterima",
+                  "",
+                  result.reason,
+                  "Periksa marker, payload JSON, skema, izin, dan klasifikasi privasi."
+                ].join("\n");
+            const comments = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: issue.number,
+              per_page: 100
+            });
+            const existing = comments.data.find(comment => comment.body?.includes(commentMarker));
+            if (existing) {
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existing.id,
+                body: response
+              });
+            } else {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: response
+              });
+            }

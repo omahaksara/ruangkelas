@@ -1,6 +1,6 @@
 const DB_NAME = "kelasku-workspace";
-const DB_VERSION = 1;
-const STORES = ["projects", "jobs", "activity"];
+const DB_VERSION = 4;
+const STORES = ["projects", "jobs", "activity", "memory", "artifacts", "approvals", "agentMessages", "agentTasks"];
 
 function requestResult(request) {
   return new Promise((resolve, reject) => {
@@ -87,13 +87,46 @@ export async function replaceAll(data) {
   await done;
 }
 
-export async function addActivity(action, detail = "") {
+export async function deleteRecord(storeName, id) {
+  assertStore(storeName);
+  const db = await openDatabase();
+  const tx = db.transaction(storeName, "readwrite");
+  const done = transactionDone(tx, "Penghapusan gagal.");
+  tx.objectStore(storeName).delete(id);
+  await done;
+}
+
+export async function addActivity(action, detail = "", projectId = null) {
   return putRecord("activity", {
     id: crypto.randomUUID(),
     action,
     detail,
+    projectId: typeof projectId === "string" && projectId ? projectId : null,
     createdAt: new Date().toISOString()
   });
 }
 
 export const STORE_NAMES = STORES;
+
+export async function setCurrentProject(projectId) {
+  const db = await openDatabase();
+  const tx = db.transaction("projects", "readwrite");
+  const done = transactionDone(tx, "Pemilihan proyek aktif gagal.");
+  const store = tx.objectStore("projects");
+  const request = store.getAll();
+  request.onsuccess = () => {
+    const projects = request.result;
+    if (projectId && !projects.some(project => project.id === projectId)) {
+      tx.abort();
+      return;
+    }
+    const now = new Date().toISOString();
+    for (const project of projects) {
+      const isCurrent = project.id === projectId;
+      store.put(isCurrent
+        ? { ...project, isCurrent: true, updatedAt: now }
+        : { ...project, isCurrent: false });
+    }
+  };
+  await done;
+}
