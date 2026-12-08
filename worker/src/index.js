@@ -83,8 +83,7 @@ async function generateV1(req,env,origin) {
   if(!input||typeof input.requestId!=="string"||!input.requestId.trim()||input.requestId.length>128||
     !AI_TASKS.has(input.task)||!Array.isArray(input.messages)||input.messages.length<1||input.messages.length>40||
     input.providerPolicy?.allowPaid===true||
-    (Array.isArray(input.providerPolicy?.allowedProviders)&&!input.providerPolicy.allowedProviders.includes("cloudflare-workers-ai"))&&
-    !input.providerPolicy.allowedProviders.includes("gemini")||
+    (Array.isArray(input.providerPolicy?.allowedProviders)&&!input.providerPolicy.allowedProviders.includes("cloudflare-workers-ai"))||
     (input.maxOutputTokens!==undefined&&(!Number.isInteger(input.maxOutputTokens)||input.maxOutputTokens<1||input.maxOutputTokens>2048)))
     return reply({error:"Kontrak permintaan AI tidak valid."},400,origin);
   let total=0;
