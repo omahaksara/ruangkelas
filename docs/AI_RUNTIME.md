@@ -60,3 +60,7 @@ const approved = approvePlan(draft, "ceo");
 3. Buat bridge Agent Office berbasis GitHub Issue setelah otorisasi aman dan validasi event diuji.
 4. Pilih runtime cloud hanya jika ada hosting worker, autentikasi, penyimpanan rahasia, batas biaya, dan kontrol akses yang layak.
 5. Jalankan uji browser di Android dan desktop sebelum dinyatakan siap.
+
+
+## Batas persetujuan pada tahap ini
+Status `approved` di modul JavaScript adalah gerbang alur kerja di sisi browser, bukan autentikasi atau otorisasi yang aman. Pengguna yang dapat mengubah JavaScript/browser dapat melewatinya. Karena itu modul ini belum boleh dipakai untuk tindakan berisiko, data sekolah multi-pengguna, atau operasi server. Persetujuan yang benar-benar ditegakkan harus diperiksa ulang di backend dengan identitas dan peran terverifikasi.
