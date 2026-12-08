@@ -106,3 +106,9 @@ RuangKelas dirancang sebagai satu alur kerja: CP/TP → perangkat ajar (RPP/Modu
 - Impor XLSX langsung, bobot asesmen fleksibel, deskripsi capaian berbasis bukti CP/TP, revisi snapshot/audit trail, ekstrakurikuler/prestasi, dan cetak individual final belum tersedia.
 - Pusat Data Terpadu membaca sumber data lokal yang sama; ini bukan sinkronisasi cloud atau lintas perangkat.
 - Semua modul tetap dipertahankan dalam arah produk workspace pribadi guru yang siap dikembangkan menjadi platform sekolah. Detail status dan kontrak data: [docs/ARSITEKTUR.md](docs/ARSITEKTUR.md).
+
+
+## Fondasi Omah Aksara AI Runtime
+- Modul runtime provider-neutral dan orchestrator awal tersedia di `runtime/`; default-nya handoff prompt manual, bukan pemanggilan AI otomatis.
+- Adapter Ollama lokal bersifat opt-in dan dibatasi ke localhost; lihat [docs/AI_RUNTIME.md](docs/AI_RUNTIME.md).
+- Pengujian Node.js tersedia di `tests/ai-runtime.test.mjs`. Runtime belum menjadi worker cloud, belum memiliki antrean persisten, dan belum menjalankan tools atau agen di latar belakang.
