@@ -26,13 +26,12 @@ Endpoint legacy dibatasi body 20 KiB/prompt 10.000 karakter. Endpoint `/v1/ai/ge
 2. Otorisasi Cloudflare GitHub App hanya untuk repository `omahaksara/ruangkelas`, bukan semua repository.
 3. Pilih branch produksi `main`; Root directory: `worker`; Build command: kosong; Deploy command: `npx wrangler deploy`.
 4. Nama Worker harus `kelasku-ai`, sesuai `wrangler.toml`.
-5. Setelah Worker dibuat, tambahkan runtime variables melalui Settings → Variables and Secrets:
+5. Setelah Worker dibuat, buka Settings → Variables and Secrets → Variables, lalu tambahkan:
    - `GOOGLE_CLIENT_ID`: Web OAuth Client ID.
    - `OWNER_EMAIL`: email akun Google pemilik yang akan login.
-   - `ALLOWED_ORIGIN`: `https://omahaksara.github.io`.
-   - `AI_MODEL`: `@cf/zai-org/glm-4.7-flash`.
-6. Aktifkan Workers AI binding sesuai `[ai]` pada Wrangler config. Pastikan akun memakai Workers Free dan tidak menambahkan metode pembayaran/upgrade untuk kebutuhan awal.
-7. Uji `/healthz`, lalu konfigurasi URL Worker dan Google Client ID di Pusat Kendali Kelasku.
+6. `ALLOWED_ORIGIN` dan `AI_MODEL` sudah didefinisikan di `wrangler.toml`. `keep_vars = true` menjaga variabel yang diisi melalui Dashboard agar tidak dihapus oleh deployment Git berikutnya. Jangan memasukkan email pemilik ke file publik.
+7. Pastikan Workers AI binding aktif sesuai `[ai]` pada Wrangler config. Gunakan Workers Free; jangan mengaktifkan upgrade atau metode pembayaran untuk kebutuhan awal.
+8. Uji `/healthz`, lalu konfigurasi URL Worker dan Google Client ID di Pusat Kendali Kelasku.
 
 ## Google sign-in
 
