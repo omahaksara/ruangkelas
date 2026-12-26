@@ -34,7 +34,14 @@ Endpoint legacy dibatasi body 20 KiB/prompt 10.000 karakter. Endpoint `/v1/ai/ge
 7. Pastikan Workers AI binding aktif sesuai `[ai]` pada Wrangler config. Gunakan Workers Free; jangan mengaktifkan upgrade atau metode pembayaran untuk kebutuhan awal.
 8. Uji `/healthz`, lalu konfigurasi URL Worker dan Google Client ID di Pusat Kendali Kelasku.
 
-## Jembatan AI Omahaksara\n\n1. Pada proyek Vercel Agent-Office, tambahkan Environment Variable `KELASKU_BRIDGE_TOKEN` dengan nilai rahasia yang sama persis dengan Secret `AGENT_OFFICE_BRIDGE_TOKEN` di Cloudflare Worker. Jangan gunakan `AGENT_OFFICE_ACCESS_CODE` untuk integrasi ini.\n2. Redeploy Agent-Office setelah menambahkan variable. Endpoint khusus `/api/education/generate` hanya menerima token server-ke-server, membatasi permintaan untuk Kelas VI Fase C, dan menggunakan `completeWithFreeFallback` (Gemini/Groq/OpenRouter free-only sesuai konfigurasi).\n3. Di Cloudflare Worker, set `AGENT_OFFICE_URL` sebagai Variable dan `AGENT_OFFICE_BRIDGE_TOKEN` sebagai Secret. Redeploy Worker. Secret tidak boleh dimasukkan ke halaman web atau repository.\n4. Uji login Google di Kelasku, lalu buat draf. Jika konfigurasi belum lengkap, endpoint akan menolak permintaan dengan pesan yang jelas.\n\n## Google sign-in
+## Jembatan AI Omahaksara
+
+1. Pada proyek Vercel Agent-Office, tambahkan Environment Variable `KELASKU_BRIDGE_TOKEN` dengan nilai rahasia yang sama persis dengan Secret `AGENT_OFFICE_BRIDGE_TOKEN` di Cloudflare Worker. Jangan gunakan `AGENT_OFFICE_ACCESS_CODE` untuk integrasi ini.
+2. Redeploy Agent-Office setelah menambahkan variable. Endpoint khusus `/api/education/generate` hanya menerima token server-ke-server, membatasi permintaan untuk Kelas VI Fase C, dan menggunakan `completeWithFreeFallback` (Gemini/Groq/OpenRouter free-only sesuai konfigurasi).
+3. Di Cloudflare Worker, set `AGENT_OFFICE_URL` sebagai Variable dan `AGENT_OFFICE_BRIDGE_TOKEN` sebagai Secret. Redeploy Worker. Secret tidak boleh dimasukkan ke halaman web atau repository.
+4. Uji login Google di Kelasku, lalu buat draf. Jika konfigurasi belum lengkap, endpoint akan menolak permintaan dengan pesan yang jelas.
+
+## Google sign-in
 
 Buat OAuth 2.0 Client ID tipe Web application. Authorized JavaScript origin harus persis `https://omahaksara.github.io`. Redirect URI tidak diperlukan untuk Google Identity Services button/callback yang digunakan saat ini. Client ID bukan secret, tetapi tetap jangan menaruh OAuth client secret di frontend.
 
