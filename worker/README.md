@@ -1,6 +1,6 @@
 # Kelasku AI Worker — Cloudflare Workers AI (Free-first)
 
-**Source siap untuk deployment Git-integrated; belum dideploy dan belum terhubung ke UI.** Tidak ada API key provider yang diperlukan. Nilai OAuth dan email pemilik masih placeholder.
+**Bridge AI Omahaksara telah ditambahkan pada source; deployment dan pengisian secret masih harus dilakukan pemilik.** Tidak ada API key provider yang diperlukan. Nilai OAuth dan email pemilik masih placeholder.
 
 ## Provider dan kuota
 
@@ -29,11 +29,11 @@ Endpoint legacy dibatasi body 20 KiB/prompt 10.000 karakter. Endpoint `/v1/ai/ge
 5. Setelah Worker dibuat, buka Settings → Variables and Secrets → Variables, lalu tambahkan:
    - `GOOGLE_CLIENT_ID`: Web OAuth Client ID.
    - `OWNER_EMAIL`: email akun Google pemilik yang akan login.
-6. `ALLOWED_ORIGIN` dan `AI_MODEL` sudah didefinisikan di `wrangler.toml`. `keep_vars = true` menjaga variabel yang diisi melalui Dashboard agar tidak dihapus oleh deployment Git berikutnya. Jangan memasukkan email pemilik ke file publik.
+6. Tambahkan Variable `AGENT_OFFICE_URL` dengan nilai `https://agent-office-rose.vercel.app`. Tambahkan Secret `AGENT_OFFICE_BRIDGE_TOKEN` (buat string acak panjang di password manager; jangan commit atau kirim lewat chat). `ALLOWED_ORIGIN` dan `AI_MODEL` sudah didefinisikan di `wrangler.toml`. `keep_vars = true` menjaga variabel yang diisi melalui Dashboard agar tidak dihapus oleh deployment Git berikutnya. Jangan memasukkan email pemilik ke file publik.
 7. Pastikan Workers AI binding aktif sesuai `[ai]` pada Wrangler config. Gunakan Workers Free; jangan mengaktifkan upgrade atau metode pembayaran untuk kebutuhan awal.
 8. Uji `/healthz`, lalu konfigurasi URL Worker dan Google Client ID di Pusat Kendali Kelasku.
 
-## Google sign-in
+## Jembatan AI Omahaksara\n\n1. Pada proyek Vercel Agent-Office, tambahkan Environment Variable `KELASKU_BRIDGE_TOKEN` dengan nilai rahasia yang sama persis dengan Secret `AGENT_OFFICE_BRIDGE_TOKEN` di Cloudflare Worker. Jangan gunakan `AGENT_OFFICE_ACCESS_CODE` untuk integrasi ini.\n2. Redeploy Agent-Office setelah menambahkan variable. Endpoint khusus `/api/education/generate` hanya menerima token server-ke-server, membatasi permintaan untuk Kelas VI Fase C, dan menggunakan `completeWithFreeFallback` (Gemini/Groq/OpenRouter free-only sesuai konfigurasi).\n3. Di Cloudflare Worker, set `AGENT_OFFICE_URL` sebagai Variable dan `AGENT_OFFICE_BRIDGE_TOKEN` sebagai Secret. Redeploy Worker. Secret tidak boleh dimasukkan ke halaman web atau repository.\n4. Uji login Google di Kelasku, lalu buat draf. Jika konfigurasi belum lengkap, endpoint akan menolak permintaan dengan pesan yang jelas.\n\n## Google sign-in
 
 Buat OAuth 2.0 Client ID tipe Web application. Authorized JavaScript origin harus persis `https://omahaksara.github.io`. Redirect URI tidak diperlukan untuk Google Identity Services button/callback yang digunakan saat ini. Client ID bukan secret, tetapi tetap jangan menaruh OAuth client secret di frontend.
 
@@ -51,4 +51,4 @@ Worker memverifikasi Google ID token RS256, issuer, audience, expiry, email_veri
 
 ## Status
 
-Worker source dan konfigurasi binding disiapkan di repository. Belum ada deployment, pengujian runtime nyata, Google OAuth client, atau koneksi UI sampai pemilik menyelesaikan pengaturan akun.
+Source Worker dan endpoint Agent-Office sudah disiapkan. Koneksi nyata belum aktif sampai pemilik memasukkan `KELASKU_BRIDGE_TOKEN` di Vercel, `AGENT_OFFICE_BRIDGE_TOKEN` dan `AGENT_OFFICE_URL` di Cloudflare, memastikan Google OAuth, lalu melakukan deployment kedua layanan.
