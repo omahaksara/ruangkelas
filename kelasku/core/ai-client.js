@@ -53,3 +53,18 @@ export async function callAI({ endpoint, task, messages, maxOutputTokens = 2048 
   if (typeof data.output !== "string") throw new Error("Respons AI tidak memiliki output teks yang valid.");
   return data;
 }
+
+
+export async function callOmahaksaraEducation({ endpoint, prompt, subject }) {
+  if (!hasGoogleCredential()) throw new Error("Login Google pemilik belum aktif.");
+  const base = validateWorkerEndpoint(endpoint);
+  const response = await fetch(base + "/v1/education/generate", {
+    method: "POST", mode: "cors", credentials: "omit", cache: "no-store", redirect: "error",
+    headers: { "content-type": "application/json", "authorization": "Bearer " + idToken },
+    body: JSON.stringify({ prompt, subject })
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(data.error || "AI Omahaksara menolak permintaan (HTTP " + response.status + ").");
+  if (typeof data.output !== "string" || !data.output.trim()) throw new Error("Respons AI Omahaksara kosong.");
+  return data;
+}
