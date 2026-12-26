@@ -103,6 +103,34 @@ async function generateV1(req,env,origin) {
   } catch(error) { return providerFailure(error,origin); }
 }
 
+async function generateEducation(req,env,origin) {
+  if(!configured(env)) return reply({error:"Worker belum dikonfigurasi lengkap."},503,origin);
+  await verifyOwner(req,env);
+  const officeUrl=String(env.AGENT_OFFICE_URL||"").trim().replace(/\/$/,"");
+  const bridgeToken=String(env.AGENT_OFFICE_BRIDGE_TOKEN||"").trim();
+  let parsed;
+  try{parsed=new URL(officeUrl);}catch{return reply({error:"Alamat AI Omahaksara belum dikonfigurasi."},503,origin);}
+  if(parsed.protocol!=="https:"||parsed.pathname!==""&&parsed.pathname!=="/"||!bridgeToken)
+    return reply({error:"Konfigurasi jembatan AI Omahaksara tidak valid atau belum lengkap."},503,origin);
+  if(Number(req.headers.get("content-length")||0)>MAX_AI_BODY) return reply({error:"Permintaan terlalu besar."},413,origin);
+  const raw=await req.text();
+  if(new TextEncoder().encode(raw).byteLength>MAX_AI_BODY) return reply({error:"Permintaan terlalu besar."},413,origin);
+  let input;try{input=JSON.parse(raw);}catch{return reply({error:"JSON tidak valid."},400,origin);}
+  if(!input||typeof input.prompt!=="string"||input.prompt.trim().length<100||input.prompt.length>30000)
+    return reply({error:"Prompt modul tidak valid."},400,origin);
+  try{
+    const response=await fetch(officeUrl+"/api/education/generate",{
+      method:"POST",headers:{"content-type":"application/json","authorization":"Bearer "+bridgeToken},
+      body:JSON.stringify({prompt:input.prompt,grade:"VI",phase:"C",subject:input.subject||"Pendidikan Pancasila"}),
+      signal:AbortSignal.timeout(55000),cache:"no-store"
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok)return reply({error:data.error||"AI Omahaksara belum dapat memproses modul.",code:"AGENT_OFFICE_"+response.status},response.status===429?429:response.status>=500?503:502,origin);
+    if(typeof data.output!=="string"||!data.output.trim())return reply({error:"AI Omahaksara mengembalikan hasil kosong."},502,origin);
+    return reply({output:data.output,provider:data.provider,model:data.model,policy:"free_only",paidFallback:false,status:"draft_for_teacher_review"},200,origin);
+  }catch{return reply({error:"Jembatan ke AI Omahaksara gagal dihubungi. Periksa deployment dan konfigurasi server."},502,origin);}
+}
+
 export default { async fetch(req,env) {
   const url=new URL(req.url), origin=req.headers.get("Origin")||"";
   const allowed=origin&&origin===env.ALLOWED_ORIGIN?origin:"";
@@ -113,7 +141,7 @@ export default { async fetch(req,env) {
     try{await verifyOwner(req,env);return reply({mode:"daily-allocation",provider:"cloudflare-workers-ai",available:true,note:"Workers AI Free memiliki alokasi 10.000 Neurons per hari per akun. Endpoint ini tidak membaca meter pemakaian aktual; pantau dashboard Cloudflare. Tidak ada fallback berbayar."},200,allowed);}
     catch(e){return reply({error:e.message||"Autentikasi gagal."},401,allowed);}
   }
-  if(url.pathname==="/v1/ai/generate"&&req.method==="POST") {
+  if(url.pathname==="/v1/education/generate"&&req.method==="POST") {\n    try{return await generateEducation(req,env,allowed);}\n    catch(e){return reply({error:e.message||"Autentikasi gagal."},401,allowed);}\n  }\n  if(url.pathname==="/v1/ai/generate"&&req.method==="POST") {
     try{return await generateV1(req,env,allowed);}
     catch(e){return reply({error:e.message||"Permintaan gagal."},401,allowed);}
   }
