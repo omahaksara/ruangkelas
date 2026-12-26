@@ -62,3 +62,20 @@ Dokumen awal perangkat ajar dan administrasi Kelas 6 Fase C tersedia di:
 - [Peta dokumen](./dokumen/2026-2027/kelas-6/peta-dokumen.json)
 
 Profil memuat identitas sekolah, guru kelas, kepala sekolah, tahun ajaran, dan pengaturan dokumen. Identitas kosong sengaja tidak diisi dengan tebakan. **Catatan integrasi:** paket dan skema profil sudah tersimpan di GitHub; menu profil, penggantian token otomatis, sinkronisasi, serta ekspor DOCX/PDF belum terhubung ke antarmuka Kelasku.
+
+
+## Generator Administrasi Kelas VI
+
+Aplikasi mandiri tersedia di `admin-kelas6.html` dan ditautkan dari halaman utama Kelasku.
+
+- Profil sekolah/guru/kepala sekolah disimpan pada browser melalui localStorage.
+- Identitas profil otomatis mengisi token pada template dokumen.
+- Template awal: RPM, Prota, Promes, jurnal mengajar, asesmen/KKTP, LKPD, administrasi wali kelas, dan pemetaan CP–TP–ATP.
+- Editor isi dokumen, pratinjau, unduh `.docx`, serta cetak melalui dialog browser untuk menyimpan sebagai PDF.
+- Generator Word memakai JSZip dari CDN; unduh DOCX memerlukan koneksi untuk memuat library tersebut.
+- PDF dibuat melalui fitur cetak browser (pilih “Save as PDF”/“Simpan sebagai PDF”).
+- Profil hanya tersimpan pada browser/perangkat tersebut; tidak tersinkron otomatis ke GitHub atau perangkat lain.
+- Template adalah kerangka kerja yang harus disesuaikan dengan KOSP, CP resmi, kalender pendidikan daerah, dan kebijakan sekolah. Nama/NIP yang belum diisi tidak dikarang. Tanda tangan/stempel tetap manual.
+- Jangan menyimpan data pribadi peserta didik di repository publik.
+
+Status: generator awal sudah ditambahkan ke source Kelasku. Keberhasilan deployment GitHub Pages dan pengujian lintas perangkat perlu dikonfirmasi setelah workflow publikasi selesai.
