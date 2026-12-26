@@ -104,7 +104,7 @@ async function generateV1(req,env,origin) {
 }
 
 async function generateEducation(req,env,origin) {
-  if(!configured(env)) return reply({error:"Worker belum dikonfigurasi lengkap."},503,origin);
+  if(!env.GOOGLE_CLIENT_ID||!env.OWNER_EMAIL) return reply({error:"Google OAuth pemilik belum dikonfigurasi."},503,origin);
   await verifyOwner(req,env);
   const officeUrl=String(env.AGENT_OFFICE_URL||"").trim().replace(/\/$/,"");
   const bridgeToken=String(env.AGENT_OFFICE_BRIDGE_TOKEN||"").trim();
