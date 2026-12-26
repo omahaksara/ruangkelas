@@ -1,0 +1,37 @@
+{
+  "packageId": "kelas-6-sd-2026-2027",
+  "title": "Paket Administrasi Guru Kelas 6 SD",
+  "phase": "C",
+  "academicYear": "2026/2027",
+  "profileSource": "./profil-sekolah.json",
+  "documents": [
+    {"id":"cover","title":"Sampul dan identitas perangkat","file":"03-template-rpm.md","status":"template"},
+    {"id":"cp-tp-atp","title":"Pemetaan CP, TP, dan ATP per mata pelajaran","file":"02-peta-kurikulum.md","status":"perlu-verifikasi-cp-resmi"},
+    {"id":"prota","title":"Program Tahunan","file":"05-template-administrasi.md","status":"template"},
+    {"id":"promes","title":"Program Semester","file":"05-template-administrasi.md","status":"template"},
+    {"id":"rpm","title":"Rencana Pembelajaran Mendalam per unit/pertemuan","file":"03-template-rpm.md","status":"template"},
+    {"id":"asesmen","title":"Diagnostik, formatif, sumatif, rubrik, tindak lanjut","file":"04-template-asesmen.md","status":"template"},
+    {"id":"jurnal","title":"Jurnal mengajar harian","file":"05-template-administrasi.md","status":"template"},
+    {"id":"kkm-kk tp","title":"Kriteria ketercapaian tujuan pembelajaran (KKTP)","file":"04-template-asesmen.md","status":"template"},
+    {"id":"wali-kelas","title":"Administrasi wali kelas","file":"05-template-administrasi.md","status":"template"},
+    {"id":"lkpd","title":"Lembar kerja peserta didik","file":"04-template-asesmen.md","status":"template"},
+    {"id":"analisis","title":"Analisis hasil asesmen dan remedial/pengayaan","file":"04-template-asesmen.md","status":"template"}
+  ],
+  "subjects": [
+    "Pendidikan Agama dan Budi Pekerti",
+    "Pendidikan Pancasila",
+    "Bahasa Indonesia",
+    "Matematika",
+    "IPAS",
+    "Bahasa Inggris (sesuai struktur kurikulum satuan pendidikan)",
+    "PJOK",
+    "Seni dan Budaya (sesuai cabang yang diselenggarakan sekolah)",
+    "Muatan Lokal (jika ditetapkan sekolah)"
+  ],
+  "generation": {
+    "replaceTokensFromProfile": true,
+    "neverInventIdentity": true,
+    "requireReviewBeforeExport": true,
+    "requireApprovalBeforeOfficialUse": true
+  }
+}
