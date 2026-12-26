@@ -16,7 +16,8 @@
 - GET `/healthz` — pemeriksaan hidup tanpa autentikasi.
 - GET `/v1/quota` — login pemilik; menginformasikan alokasi harian, bukan meter pemakaian aktual.
 - POST `/v1/ai/generate` — kontrak provider-neutral Kelasku; menerima requestId, task, messages user/assistant, maxOutputTokens, providerPolicy.
-- POST `/v1/ai/generate` juga menerima task `education-module` untuk menyusun draf modul ajar Kelas VI dari CP dan TP yang ditempel guru. Output wajib ditinjau; jangan kirim data pribadi siswa.\n- POST `/v1/llm` — endpoint legacy; JSON `{ "task": "general-writing|research|software-help", "prompt": "..." }`.
+- POST `/v1/education/generate` — memverifikasi Google pemilik lalu meneruskan permintaan ke endpoint privat Agent-Office untuk menghasilkan draf modul Kelas VI Fase C menggunakan provider pool gratis.
+- POST `/v1/ai/generate` — jalur Workers AI umum/legacy; bukan jalur AI Omahaksara untuk generator modul.
 
 Endpoint legacy dibatasi body 20 KiB/prompt 10.000 karakter. Endpoint `/v1/ai/generate` dibatasi body 48 KiB/input 40.000 karakter dan output maksimal 2.048 token. Model ditentukan server-side melalui `AI_MODEL`. Permintaan berbayar/fallback berbayar ditolak.
 
