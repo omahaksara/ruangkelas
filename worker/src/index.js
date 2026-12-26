@@ -141,7 +141,10 @@ export default { async fetch(req,env) {
     try{await verifyOwner(req,env);return reply({mode:"daily-allocation",provider:"cloudflare-workers-ai",available:true,note:"Workers AI Free memiliki alokasi 10.000 Neurons per hari per akun. Endpoint ini tidak membaca meter pemakaian aktual; pantau dashboard Cloudflare. Tidak ada fallback berbayar."},200,allowed);}
     catch(e){return reply({error:e.message||"Autentikasi gagal."},401,allowed);}
   }
-  if(url.pathname==="/v1/education/generate"&&req.method==="POST") {\n    try{return await generateEducation(req,env,allowed);}\n    catch(e){return reply({error:e.message||"Autentikasi gagal."},401,allowed);}\n  }\n  if(url.pathname==="/v1/ai/generate"&&req.method==="POST") {
+  if(url.pathname==="/v1/education/generate"&&req.method==="POST") {
+    try{return await generateEducation(req,env,allowed);}
+    catch(e){return reply({error:e.message||"Autentikasi gagal."},401,allowed);}
+  }\n  if(url.pathname==="/v1/ai/generate"&&req.method==="POST") {
     try{return await generateV1(req,env,allowed);}
     catch(e){return reply({error:e.message||"Permintaan gagal."},401,allowed);}
   }
