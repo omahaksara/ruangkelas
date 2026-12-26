@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "profileId": "kelas-6-2026-2027",
+  "academicYear": "2026/2027",
+  "semester": ["Ganjil", "Genap"],
+  "school": {
+    "name": "SD Inpres 2 Tinambola",
+    "npsn": "",
+    "status": "Negeri",
+    "address": "",
+    "village": "Tinambola",
+    "district": "Ongka Malino",
+    "regency": "Parigi Moutong",
+    "province": "Sulawesi Tengah",
+    "postalCode": "",
+    "phone": "",
+    "email": "",
+    "website": "",
+    "logoPath": ""
+  },
+  "class": {
+    "grade": 6,
+    "phase": "C",
+    "rombel": "VI",
+    "homeroomLabel": "Guru Kelas VI",
+    "studentCount": null
+  },
+  "teacher": {
+    "name": "",
+    "employeeNumber": "",
+    "employmentStatus": "",
+    "signatureCity": "Tinambola"
+  },
+  "principal": {
+    "name": "",
+    "employeeNumber": "",
+    "signatureCity": "Tinambola"
+  },
+  "curriculum": {
+    "framework": "Kurikulum Merdeka",
+    "learningApproach": "Pembelajaran Mendalam",
+    "referenceStatus": "Perlu verifikasi dokumen resmi yang berlaku pada tahun ajaran 2026/2027",
+    "schoolCurriculumDocument": "",
+    "localCalendarDocument": ""
+  },
+  "documentSettings": {
+    "language": "id-ID",
+    "paperSize": "A4",
+    "fontFamily": "Arial",
+    "fontSize": 11,
+    "includeSchoolLogo": true,
+    "includeTeacherSignature": true,
+    "includePrincipalSignature": true,
+    "signatureLayout": "teacher-left-principal-right",
+    "dateFormat": "dd MMMM yyyy",
+    "showNipWhenAvailable": true,
+    "blankIdentityPolicy": "keep-placeholder"
+  },
+  "tokens": {
+    "school.name": "{{school.name}}",
+    "school.npsn": "{{school.npsn}}",
+    "school.address": "{{school.address}}",
+    "school.village": "{{school.village}}",
+    "school.district": "{{school.district}}",
+    "school.regency": "{{school.regency}}",
+    "school.province": "{{school.province}}",
+    "academicYear": "{{academicYear}}",
+    "class.grade": "{{class.grade}}",
+    "class.phase": "{{class.phase}}",
+    "class.rombel": "{{class.rombel}}",
+    "teacher.name": "{{teacher.name}}",
+    "teacher.employeeNumber": "{{teacher.employeeNumber}}",
+    "principal.name": "{{principal.name}}",
+    "principal.employeeNumber": "{{principal.employeeNumber}}"
+  },
+  "notes": [
+    "Periksa nama sekolah dan wilayah sebelum memakai dokumen resmi.",
+    "Isi nama dan NIP guru serta kepala sekolah melalui Profil Sekolah & Guru.",
+    "Jangan mengisi tanda tangan atau stempel secara otomatis.",
+    "Jangan menaruh data pribadi peserta didik pada file profil atau repository publik."
+  ]
+}
