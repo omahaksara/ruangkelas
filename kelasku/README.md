@@ -51,3 +51,14 @@ Buka URL Pages di atas melalui browser modern. Gunakan HTTPS; jangan membuka HTM
 Workflow publikasi GitHub Pages berhasil pada run [#47971259553](https://github.com/omahaksara/ruangkelas/actions/runs/47971259553). Keberhasilan deploy membuktikan build artefak dan langkah deploy selesai, bukan membuktikan semua interaksi UI bekerja.
 
 Audit sumber dilakukan untuk memeriksa struktur halaman, tautan aset statis, batasan integrasi, penyimpanan, dan klaim fitur. Browser HP/desktop, migrasi IndexedDB nyata, instalasi PWA/offline, ekspor/pulihkan, render video, mixer audio, serta alur login AI masih memerlukan uji manual pada perangkat dan layanan yang sesungguhnya.
+
+
+## Paket Administrasi Guru Kelas 6 · 2026/2027
+
+Dokumen awal perangkat ajar dan administrasi Kelas 6 Fase C tersedia di:
+
+- [Buka paket Kelas 6](./dokumen/2026-2027/kelas-6/)
+- [Profil Sekolah & Guru (JSON)](./dokumen/2026-2027/kelas-6/profil-sekolah.json)
+- [Peta dokumen](./dokumen/2026-2027/kelas-6/peta-dokumen.json)
+
+Profil memuat identitas sekolah, guru kelas, kepala sekolah, tahun ajaran, dan pengaturan dokumen. Identitas kosong sengaja tidak diisi dengan tebakan. **Catatan integrasi:** paket dan skema profil sudah tersimpan di GitHub; menu profil, penggantian token otomatis, sinkronisasi, serta ekspor DOCX/PDF belum terhubung ke antarmuka Kelasku.
