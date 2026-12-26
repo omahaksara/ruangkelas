@@ -144,7 +144,8 @@ export default { async fetch(req,env) {
   if(url.pathname==="/v1/education/generate"&&req.method==="POST") {
     try{return await generateEducation(req,env,allowed);}
     catch(e){return reply({error:e.message||"Autentikasi gagal."},401,allowed);}
-  }\n  if(url.pathname==="/v1/ai/generate"&&req.method==="POST") {
+  }
+  if(url.pathname==="/v1/ai/generate"&&req.method==="POST") {
     try{return await generateV1(req,env,allowed);}
     catch(e){return reply({error:e.message||"Permintaan gagal."},401,allowed);}
   }
