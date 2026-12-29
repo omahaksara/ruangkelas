@@ -1,0 +1,36 @@
+name: Static validation
+
+on:
+  pull_request:
+    paths:
+      - 'index.html'
+      - 'assets/app.js'
+      - 'assets/kurikulum-kelas6.js'
+      - 'assets/styles.css'
+      - 'scripts/check-static.mjs'
+      - '.github/workflows/static-validation.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'assets/app.js'
+      - 'assets/kurikulum-kelas6.js'
+      - 'assets/styles.css'
+      - 'scripts/check-static.mjs'
+      - '.github/workflows/static-validation.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax and core page regions
+        run: node scripts/check-static.mjs
