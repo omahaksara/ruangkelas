@@ -9,7 +9,7 @@ const html = await readFile('index.html', 'utf8');
 new vm.Script(app, { filename: 'assets/app.js' });
 new vm.Script(curriculum, { filename: 'assets/kurikulum-kelas6.js' });
 
-const inlineScripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+const inlineScripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map(match => match[1])
   .filter(source => source.trim());
 for (const [index, source] of inlineScripts.entries()) {
